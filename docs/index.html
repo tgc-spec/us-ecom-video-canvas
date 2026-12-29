@@ -975,18 +975,24 @@ function deleteEdge(edgeId) {
 
 function getPortCoords(nodeId, side) {
   const el = document.getElementById(nodeId === 'product' ? 'node-product' : nodeId === 'analyzer' ? 'node-analyzer' : 'node-' + nodeId);
-  const pos = nodePositions[nodeId] || { x: 0, y: 0, w: 284, h: 150 };
-  const w = el ? el.offsetWidth : pos.w;
-  const h = el ? el.offsetHeight : pos.h;
-  return { x: side === 'right' ? pos.x + w : pos.x, y: pos.y + h / 2 };
+  const pos = nodePositions[nodeId] || { x: 0, y: 0, w: 288, h: 150 };
+  if (el) {
+    const card = el.querySelector('.node-card');
+    if (card) {
+      const x = side === 'right' ? pos.x + card.offsetLeft + card.offsetWidth : pos.x + card.offsetLeft;
+      const y = pos.y + card.offsetTop + card.offsetHeight / 2;
+      return { x, y };
+    }
+    return { x: side === 'right' ? pos.x + el.offsetWidth : pos.x, y: pos.y + el.offsetHeight / 2 };
+  }
+  return { x: side === 'right' ? pos.x + pos.w : pos.x, y: pos.y + pos.h / 2 };
 }
 
 function renderEdges() {
   const sCurve = (x1, y1, x2, y2) => {
-    const dx = Math.max(60, Math.abs(x2 - x1) * 0.45);
+    const dx = Math.max(56, Math.abs(x2 - x1) * 0.45);
     return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
   };
-  const defs = `<defs><marker id="edgeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#b08535" /></marker></defs>`;
   const html = edges.map(ed => {
     const p1 = getPortCoords(ed.from, 'right');
     const p2 = getPortCoords(ed.to, 'left');
@@ -995,7 +1001,7 @@ function renderEdges() {
     const my = (p1.y + p2.y) / 2;
     return `
       <g class="edge-group">
-        <path class="edge-path" d="${d}" marker-end="url(#edgeArrow)" />
+        <path class="edge-path" d="${d}" />
         <path class="edge-hit" d="${d}" />
         <g class="edge-del-btn" onclick="event.stopPropagation();deleteEdge('${ed.id}')">
           <title>点击删除连线</title>
@@ -1007,9 +1013,9 @@ function renderEdges() {
   });
   if (draggingEdge) {
     const p1 = getPortCoords(draggingEdge.from, 'right');
-    html.push(`<path d="${sCurve(p1.x, p1.y, draggingEdge.x, draggingEdge.y)}" fill="none" stroke="#966e26" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#edgeArrow)" />`);
+    html.push(`<path d="${sCurve(p1.x, p1.y, draggingEdge.x, draggingEdge.y)}" fill="none" stroke="#966e26" stroke-width="2" stroke-dasharray="6 4" />`);
   }
-  document.getElementById('edgesSvg').innerHTML = defs + html.join('');
+  document.getElementById('edgesSvg').innerHTML = html.join('');
 }
 
 function addManualPromptNode() {
