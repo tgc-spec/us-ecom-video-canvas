@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { getSkillMeta } from './skillEngine.ts';
 import { runVisionDirectorAnalysis, type VisionApiConfig } from './visionDirector.ts';
 import { testConnector, type UnifiedConnectorConfig } from './connectors.ts';
+import { buildJianyingDraft, type JianyingExportPayload } from './jianyingExporter.ts';
 import type { ProductCategory, ProductImage, VideoJob } from '../src/types/workflow.ts';
 
 const app = express();
@@ -43,6 +44,11 @@ app.get('/api/skill/info', (_req, res) => {
 app.post('/api/connector/test', async (req, res) => {
   const result = await testConnector(req.body as UnifiedConnectorConfig);
   res.json(result);
+});
+
+app.post('/api/export/jianying', (req, res) => {
+  const draft = buildJianyingDraft(req.body as JianyingExportPayload);
+  res.json(draft);
 });
 
 app.post('/api/upload', upload.array('images', 10), (req, res) => {

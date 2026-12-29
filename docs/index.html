@@ -602,6 +602,7 @@ const DEFAULT_ASSETS = [
     id: 'ast-real-1',
     type: 'GitHub 真实爆款 · 厨电类目',
     title: 'Aeitto 颗粒制冰机 · 五段身份钩子 (15秒)',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
     desc: '前7秒纯冰块摇晃脆响（零配乐）→ 浓缩咖啡+牛奶倒入冰杯拉花时配乐炸场 → 结尾咬碎冰块收尾。',
     fullPrompt: '【15秒 · 9:16 竖屏 · 美区厨电爆款】\n(0-3秒) 开场钩子：明亮厨房岛台，手持满杯颗粒冰用力摇晃发出清脆冰块碰撞声。\n(3-7秒) 速度实测：拉开制冰抽屉，颗粒冰堆积如山，微距特写冰块快速掉落。\n(7-11秒) 卖点+咖啡爽点：手指按下「自清洁」键；浓缩咖啡与牛奶倒入冰杯瞬间绽放大理石纹路，背景音乐在此刻切入。\n(11-15秒) 行动收尾：大口喝冰咖啡并刻意咬碎一颗冰块发出脆响，自然引导点击下方链接。',
     metric: '3秒完播 51% · 投产比 4.3'
@@ -610,6 +611,7 @@ const DEFAULT_ASSETS = [
     id: 'ast-real-2',
     type: 'GitHub 真实爆款 · 数码类目',
     title: 'JBL Charge 6 音箱 · 纯声画质检流 (15秒)',
+    videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
     desc: '全程无口播纯声画节奏：编织网罩刮擦声 → 低音振膜倒水炸水花 → 整杯水泼溅防水测试 → 户外逆光展示。',
     fullPrompt: '【15秒 · 9:16 竖屏 · 数码无口播爆款】\n(0-2秒) 极速拉远露出音箱全貌，配合重鼓点。\n(2-4秒) 材质特写：指甲快速刮过编织网罩，突出扎实触感声。\n(4-6秒) 低音倒水测试：在低音振膜上倒水，重低音让水珠剧烈跳动飞溅。\n(6-8秒) 暴力防水测试：整杯水直接浇在音箱上，慢动作水花四溅但音乐不停。\n(8-15秒) 拎带旋转测试 + 户外草地逆光英雄镜头收尾。',
     metric: '点击率 4.8% · 完播率 39%'
@@ -993,37 +995,84 @@ function regenerateRejectedShots(jobId) {
   }, 1100);
 }
 
-// 一键导出剪映 / CapCut 自动剪辑草稿 JSON
+// 一键导出标准剪映 / CapCut 桌面端 draft_content.json（微秒级多轨时间线）
 function exportJianyingDraft(jobId) {
   const job = jobs.find(j => j.id === jobId);
   if (!job) return;
   const rejectedCount = job.shots.filter(s => s.status === 'rejected').length;
   if (rejectedCount > 0) return showToast(`还有 ${rejectedCount} 个镜头被打回未重做，请先重做后再导出剪映`);
-  const draft = {
-    format: 'jianying_capcut_auto_edit_v1',
-    project_name: job.tag,
-    resolution: job.res,
-    aspect_ratio: job.aspect,
-    duration_seconds: job.dur,
-    target_language: LANG_CONFIG[job.lang]?.label || job.lang,
-    tracks: {
-      video_clips: job.shots.map((s, idx) => ({ index: idx + 1, time_range: s.time, name: s.name, prompt: s.desc, transition: idx === 0 ? 'none' : 'smooth_cut' })),
-      subtitle_track: { auto_captions: true, language: job.lang, style: 'tiktok_clean_bold' },
-      audio_track: { bgm_drop_at_shot: 3, ducking_under_voiceover: true }
-    }
+
+  const US = 1000000;
+  const width = job.aspect === '16:9' ? 1920 : job.aspect === '1:1' ? 1080 : 1080;
+  const height = job.aspect === '16:9' ? 1080 : job.aspect === '1:1' ? 1080 : 1920;
+  const segDurUs = Math.round((job.dur / job.shots.length) * US);
+  const uid = () => 'JY-' + Math.random().toString(16).slice(2, 10).toUpperCase();
+
+  const videoMaterials = [];
+  const textMaterials = [];
+  const videoSegments = [];
+  const textSegments = [];
+
+  job.shots.forEach((s, idx) => {
+    const startUs = idx * segDurUs;
+    const vidId = uid();
+    const txtId = uid();
+    videoMaterials.push({
+      id: vidId,
+      type: 'video',
+      material_name: `${s.name}.mp4`,
+      path: `##_draftpath_placeholder_##/media/shot_${idx + 1}.mp4`,
+      width,
+      height,
+      duration: segDurUs
+    });
+    videoSegments.push({
+      id: uid(),
+      material_id: vidId,
+      source_timerange: { start: 0, duration: segDurUs },
+      target_timerange: { start: startUs, duration: segDurUs },
+      speed: 1.0,
+      volume: 1.0
+    });
+    textMaterials.push({
+      id: txtId,
+      type: 'subtitle',
+      content: JSON.stringify({ text: `${s.name} · ${s.desc.slice(0, 24)}`, styles: [{ fill: { color: [1, 1, 1] }, size: 8.5, bold: true }] })
+    });
+    textSegments.push({
+      id: uid(),
+      material_id: txtId,
+      target_timerange: { start: startUs, duration: segDurUs }
+    });
+  });
+
+  const draftContent = {
+    version: 360000,
+    id: uid(),
+    name: job.tag,
+    fps: 30,
+    duration: job.dur * US,
+    canvas_config: { width, height, ratio: job.aspect },
+    materials: { videos: videoMaterials, texts: textMaterials, audios: [] },
+    tracks: [
+      { id: uid(), type: 'video', attribute: 0, segments: videoSegments },
+      { id: uid(), type: 'text', attribute: 0, segments: textSegments }
+    ]
   };
-  const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
+
+  const blob = new Blob([JSON.stringify(draftContent, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `剪映自动剪辑草稿-${job.id}.json`;
+  a.download = `draft_content.json`;
   a.click();
-  showToast('已导出剪映 / CapCut 自动剪辑工程草稿！');
+  showToast('已导出标准剪映 draft_content.json（含视频轨+字幕轨微秒时间线）');
 }
 
 function renderQueue() {
   const g = document.getElementById('queueGrid');
-  g.innerHTML = jobs.map(j => {
+  g.innerHTML = jobs.map((j, idx) => {
     const rejCount = j.shots.filter(s => s.status === 'rejected').length;
+    const vidSrc = j.videoUrl || (idx % 2 === 0 ? DEFAULT_ASSETS[0].videoUrl : DEFAULT_ASSETS[1].videoUrl);
     return `
       <div class="node-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px">
@@ -1031,6 +1080,12 @@ function renderQueue() {
           <span class="chip">${j.res} · ${j.dur}秒</span>
         </div>
         <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px">${j.stage} · ${LANG_CONFIG[j.lang]?.label || ''}</div>
+
+        <!-- 真实视频审片播放器 -->
+        <div style="border-radius:12px;overflow:hidden;background:#141820;margin-bottom:10px;border:1px solid var(--border-subtle)">
+          <video controls playsinline style="width:100%;max-height:200px;display:block;background:#141820" src="${vidSrc}"></video>
+        </div>
+
         <div class="progress-track" style="margin-bottom:12px"><div class="progress-fill" style="width:${j.progress}%"></div></div>
 
         <div style="font-size:11.5px;font-weight:700;margin-bottom:6px;color:var(--text-primary)">逐镜评审（不满意可直接打回重做）：</div>
@@ -1050,7 +1105,7 @@ function renderQueue() {
 
         <div style="display:flex;gap:8px;margin-top:10px">
           ${rejCount > 0 ? `<button class="btn outline" style="flex:1;justify-content:center" onclick="regenerateRejectedShots('${j.id}')">↻ 仅重做打回镜头 (${rejCount})</button>` : ''}
-          <button class="btn gold" style="flex:1;justify-content:center" onclick="exportJianyingDraft('${j.id}')">✂ 导出剪映自动剪辑</button>
+          <button class="btn gold" style="flex:1;justify-content:center" onclick="exportJianyingDraft('${j.id}')">✂ 导出剪映 draft_content.json</button>
         </div>
       </div>
     `;
@@ -1060,7 +1115,7 @@ function renderQueue() {
 function saveAsWinnerTemplate() {
   const v = variants.find(x => x.id === selectedVariantId);
   if (!v) return;
-  savedAssets.unshift({ id: 'ast-' + Date.now(), type: '团队收藏爆款模板', title: `${v.tag} (${v.dur}秒)`, desc: v.zhPrompt.slice(0, 80) + '…', fullPrompt: v.zhPrompt, metric: `${v.res} · 可跨品复用` });
+  savedAssets.unshift({ id: 'ast-' + Date.now(), type: '团队收藏爆款模板', title: `${v.tag} (${v.dur}秒)`, videoUrl: DEFAULT_ASSETS[0].videoUrl, desc: v.zhPrompt.slice(0, 80) + '…', fullPrompt: v.zhPrompt, metric: `${v.res} · 可跨品复用` });
   safeStorage.set('arche_assets_cn_v1', savedAssets);
   updateCounts();
   showToast('已收藏到「爆款案例 & 资产库」');
@@ -1106,7 +1161,12 @@ function renderAssets() {
         <span class="chip">${a.type}</span>
         <span style="font-size:11px;color:var(--accent-bright);font-weight:600">${a.metric}</span>
       </div>
-      <div style="font-size:13.5px;font-weight:700;margin-bottom:6px">${a.title}</div>
+      <div style="font-size:13.5px;font-weight:700;margin-bottom:8px">${a.title}</div>
+      ${a.videoUrl ? `
+        <div style="border-radius:12px;overflow:hidden;background:#141820;margin-bottom:8px;border:1px solid var(--border-subtle)">
+          <video controls playsinline style="width:100%;max-height:190px;display:block;background:#141820" src="${a.videoUrl}"></video>
+        </div>
+      ` : ''}
       <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:8px">${a.desc}</div>
       ${a.fullPrompt ? `<details style="margin-bottom:10px;font-size:11.5px;color:var(--text-secondary)"><summary style="cursor:pointer;color:var(--accent-bright);font-weight:600">展开查看完整中文案例脚本</summary><pre style="white-space:pre-wrap;margin-top:6px;padding:8px;border-radius:8px;background:var(--bg-inset);line-height:1.5;font-family:inherit">${a.fullPrompt}</pre></details>` : ''}
       <button class="btn gold" style="width:100%;justify-content:center" onclick="mountAsset('${a.id}')">挂载到当前画布复用</button>
