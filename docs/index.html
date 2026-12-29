@@ -717,6 +717,22 @@ window.onmousemove = e => {
 };
 window.onmouseup = () => { panning = false; vp.classList.remove('panning'); };
 
+// 支持鼠标滚轮 / 触控板直接以鼠标指针为中心自由放大缩小画布
+vp.addEventListener('wheel', e => {
+  if (e.target.closest('.inspector, textarea, select')) return;
+  e.preventDefault();
+  const rect = vp.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const factor = e.deltaY < 0 ? 1.08 : 0.92;
+  const nextZoom = Math.min(1.8, Math.max(0.35, +(zoom * factor).toFixed(3)));
+  const ratio = nextZoom / zoom;
+  pan.x = mx - (mx - pan.x) * ratio;
+  pan.y = my - (my - pan.y) * ratio;
+  zoom = nextZoom;
+  updateTransform();
+}, { passive: false });
+
 // 上传/拖入图片 → 自动识别并填入产品名与卖点（用户可随时修改）
 function handleFiles(fileList) {
   const list = Array.from(fileList).filter(f => f.type.startsWith('image/'));
