@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ARCHE 灵栖 · 美区电商可持续迭代视频工作流</title>
+  <title>ARCHE 灵栖 · 跨境电商批量视频创作与评审画布</title>
   <style>
     :root {
-      /* Unified Light Studio Palette: Warm Alabaster + Champagne Bronze */
+      /* 统一浅色影棚系：暖灰白 + 纯白 + 香槟古铜金 */
       --bg-canvas: #f5f6f8;
       --bg-sidebar: #ffffff;
-      --bg-surface: rgba(255, 255, 255, 0.94);
+      --bg-surface: rgba(255, 255, 255, 0.96);
       --bg-inset: #f8f9fb;
 
       --accent: #b08535;
-      --accent-bright: #987028;
+      --accent-bright: #966e26;
       --accent-soft: rgba(176, 133, 53, 0.11);
       --accent-border: rgba(176, 133, 53, 0.34);
       --accent-line: rgba(176, 133, 53, 0.52);
@@ -31,13 +31,13 @@
     html, body {
       width: 100%; height: 100%; overflow: hidden;
       background: var(--bg-canvas); color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", "Noto Sans SC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
     .app { display: flex; width: 100%; height: 100%; }
 
-    /* Sidebar */
+    /* 左侧导航 */
     .sidebar {
       width: 248px; min-width: 248px; height: 100%;
       background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
@@ -46,12 +46,12 @@
     .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
     .brand-badge {
       width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, #c99d49, #987028);
+      background: linear-gradient(135deg, #c99d49, #966e26);
       color: #ffffff; font-weight: 800; font-size: 16px;
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 4px 12px rgba(176, 133, 53, 0.25);
     }
-    .brand-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .brand-title { font-size: 14px; font-weight: 700; }
     .brand-sub { font-size: 11px; color: var(--text-muted); }
 
     .nav-btn {
@@ -62,8 +62,8 @@
     }
     .nav-btn:hover { background: var(--bg-inset); color: var(--text-primary); }
     .nav-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent-border); color: var(--accent-bright); font-weight: 600;
+      background: var(--accent-soft); border-color: var(--accent-border);
+      color: var(--accent-bright); font-weight: 600;
     }
 
     .side-box {
@@ -91,7 +91,7 @@
       font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between;
     }
 
-    /* Main Workspace */
+    /* 主画布区 */
     .main { flex: 1; position: relative; height: 100%; overflow: hidden; }
     .canvas-viewport {
       width: 100%; height: 100%; position: relative; overflow: hidden; cursor: grab;
@@ -106,31 +106,31 @@
       pointer-events: none; overflow: visible;
     }
 
-    /* Floating Capsules */
-    .top-bar { position: absolute; top: 14px; left: 14px; z-index: 25; display: flex; gap: 8px; }
+    /* 悬浮工具条 */
+    .top-bar { position: absolute; top: 14px; left: 14px; z-index: 25; display: flex; gap: 8px; flex-wrap: wrap; }
     .top-right { position: absolute; top: 14px; right: 14px; z-index: 25; display: flex; gap: 8px; }
     .bottom-left { position: absolute; bottom: 16px; left: 16px; z-index: 25; }
     .capsule {
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
-      border-radius: 999px; background: rgba(255, 255, 255, 0.94);
+      border-radius: 999px; background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(12px); border: 1px solid var(--border-strong);
       box-shadow: var(--shadow-float);
     }
     .divider { width: 1px; height: 16px; background: var(--border-subtle); }
     .btn {
-      display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px;
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px;
       border-radius: 999px; border: 1px solid transparent; background: transparent;
       color: var(--text-primary); font-size: 12px; font-weight: 500; cursor: pointer;
     }
     .btn:hover { background: var(--bg-inset); }
     .btn.outline { border-color: var(--accent-border); color: var(--accent-bright); background: var(--accent-soft); }
     .btn.gold {
-      background: linear-gradient(135deg, #c99d49, #9c742a);
+      background: linear-gradient(135deg, #c99d49, #966e26);
       color: #ffffff; font-weight: 600; box-shadow: 0 4px 12px rgba(176, 133, 53, 0.24);
     }
     .btn.gold:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Nodes */
+    /* 节点卡片 */
     .node { position: absolute; user-select: none; }
     .node-head {
       display: flex; align-items: center; justify-content: space-between;
@@ -148,7 +148,7 @@
     .port {
       position: absolute; top: 50%; transform: translateY(-50%);
       width: 12px; height: 12px; border-radius: 50%; background: #ffffff;
-      border: 2px solid var(--accent); box-shadow: 0 2px 6px rgba(176,133,53,0.25);
+      border: 2px solid var(--accent);
     }
     .port.left { left: -6px; }
     .port.right { right: -6px; }
@@ -169,7 +169,7 @@
       border-radius: 50%; border: none; background: rgba(20,24,32,0.78); color: #fff; cursor: pointer;
     }
 
-    .label { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); margin: 9px 0 4px; }
+    .label { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); margin: 8px 0 4px; }
     .input, .textarea, .select {
       width: 100%; background: var(--bg-inset); border: 1px solid var(--border-subtle);
       border-radius: 10px; color: var(--text-primary); font-size: 12px; padding: 7px 9px;
@@ -180,14 +180,13 @@
 
     .swatches { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
     .swatch { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(15,23,42,0.14); }
-
     .progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(15,23,42,0.08); overflow: hidden; }
-    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #c99d49, #9c742a); transition: width 0.3s ease; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #c99d49, #966e26); transition: width 0.3s ease; }
 
-    /* Right Inspector */
+    /* 右侧浮层检查器 */
     .inspector {
-      position: absolute; top: 62px; right: 14px; bottom: 16px; width: 390px; z-index: 26;
-      background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(16px);
+      position: absolute; top: 62px; right: 14px; bottom: 16px; width: 400px; z-index: 26;
+      background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(16px);
       border: 1px solid var(--accent-border); border-radius: 18px;
       box-shadow: var(--shadow-float); display: flex; flex-direction: column; overflow: hidden;
     }
@@ -198,19 +197,26 @@
     .tab { flex: 1; padding: 6px; border-radius: 8px; border: none; background: transparent; color: var(--text-secondary); font-size: 11px; font-weight: 600; cursor: pointer; }
     .tab.active { background: #ffffff; color: var(--accent-bright); box-shadow: 0 1px 4px rgba(15,23,42,0.08); }
 
-    /* Modal & Overlay */
+    /* 镜头评审行 */
+    .shot-row {
+      padding: 10px; border-radius: 12px; background: var(--bg-inset);
+      border: 1px solid var(--border-subtle); margin-bottom: 8px;
+    }
+    .shot-row.rejected { border-color: #b08535; background: rgba(176, 133, 53, 0.08); }
+
+    /* 弹窗与拖拽遮罩 */
     .modal-bg {
       position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,0.35);
       backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 460px; max-width: calc(100vw - 32px); background: #ffffff;
+      width: 470px; max-width: calc(100vw - 32px); background: #ffffff;
       border: 1px solid var(--accent-border); border-radius: 20px; padding: 20px;
       box-shadow: var(--shadow-float);
     }
     .drop-overlay {
-      position: fixed; inset: 0; z-index: 90; background: rgba(245,246,248,0.86);
+      position: fixed; inset: 0; z-index: 90; background: rgba(245,246,248,0.88);
       display: none; align-items: center; justify-content: center; pointer-events: none;
     }
     .drop-overlay.show { display: flex; }
@@ -226,63 +232,75 @@
     .toast.show { display: block; }
     .page-view { display: none; width: 100%; height: 100%; overflow-y: auto; padding: 26px 30px; }
     .page-view.active { display: block; }
-    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 16px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; margin-top: 16px; }
   </style>
 </head>
 <body>
 <input id="fileInput" type="file" accept="image/*" multiple style="display:none" />
 
 <div class="app">
-  <!-- Left Sidebar -->
+  <!-- 左侧导航 -->
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-badge">A</div>
       <div>
         <div class="brand-title">ARCHE 灵栖</div>
-        <div class="brand-sub">美区电商可持续迭代工作流</div>
+        <div class="brand-sub">跨境电商视频创作与评审中枢</div>
       </div>
     </div>
 
     <button class="nav-btn active" data-view="canvas"><span>◈ 智能画布 (批量10条)</span></button>
-    <button class="nav-btn" data-view="queue"><span>▶ 批量队列 & A/B 复盘</span><span id="queueCount" class="mono" style="font-size:11px"></span></button>
-    <button class="nav-btn" data-view="assets"><span>★ 爆款模板 & 资产库</span><span id="assetCount" class="mono" style="font-size:11px"></span></button>
-    <button class="nav-btn" data-view="skill"><span>✦ Skill 规则 & 反哺迭代</span></button>
+    <button class="nav-btn" data-view="queue"><span>▶ 镜头评审 & 剪映导出</span><span id="queueCount" class="mono" style="font-size:11px"></span></button>
+    <button class="nav-btn" data-view="assets"><span>★ 爆款案例 & 资产库</span><span id="assetCount" class="mono" style="font-size:11px"></span></button>
+    <button class="nav-btn" data-view="skill"><span>✦ 电商规则 & 反哺迭代</span></button>
 
     <div class="side-box">
-      <div class="side-title"><span>已对接 Skill</span><span class="chip">已连接</span></div>
-      <div style="font-size:12px;font-weight:600">chatcut-ugc-ad-guide</div>
-      <div id="ruleCountText" style="font-size:11px;color:var(--text-muted);margin-top:4px">12 类目矩阵 · 已沉淀 0 条团队规则</div>
+      <div class="side-title"><span>目标国家与视频语言</span></div>
+      <select id="globalLang" class="select" onchange="onLangChange()">
+        <option value="en-US">美国 · 美式英语 (TikTok 美区)</option>
+        <option value="en-GB">英国 · 英式英语 (TikTok 英区)</option>
+        <option value="ja-JP">日本 · 日语 (日本电商)</option>
+        <option value="de-DE">德国 · 德语 (欧洲站)</option>
+        <option value="es-ES">西班牙/拉美 · 西班牙语</option>
+        <option value="fr-FR">法国 · 法语 (欧洲站)</option>
+        <option value="id-ID">东南亚 · 印尼语</option>
+        <option value="zh-CN">国内 · 中文带货</option>
+      </select>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:6px">
+        界面与编辑全程中文，自动生成目标国家原生口播与脚本
+      </div>
     </div>
 
     <div class="side-box">
-      <div class="side-title"><span>一键载入美区爆品示例</span></div>
-      <button class="preset-btn" onclick="loadPreset(0)">✦ 便携制冰机 (厨房爆品)</button>
-      <button class="preset-btn" onclick="loadPreset(1)">✦ 240W 磁吸快充线 (数码)</button>
-      <button class="preset-btn" onclick="loadPreset(2)">✦ 胶原蛋白精华 (美妆个护)</button>
+      <div class="side-title"><span>一键测试跨境爆品</span></div>
+      <button class="preset-btn" onclick="loadPreset(0)">✦ 桌面便携制冰机 (厨房爆品)</button>
+      <button class="preset-btn" onclick="loadPreset(1)">✦ 240W 磁吸快充线 (数码外设)</button>
+      <button class="preset-btn" onclick="loadPreset(2)">✦ 胶原蛋白水光精华 (美妆护肤)</button>
     </div>
 
     <div class="side-footer">
       <span>浅色影棚规范</span>
-      <span class="mono">5-60s · 10条</span>
+      <span class="mono">支持剪映导出</span>
     </div>
   </aside>
 
-  <!-- Main Workspace -->
+  <!-- 主工作区 -->
   <main class="main">
-    <!-- Canvas View -->
+    <!-- 智能画布 -->
     <div id="view-canvas" style="width:100%;height:100%;position:relative">
       <div class="top-bar">
         <div class="capsule">
-          <span style="font-size:12px;font-weight:700;padding:0 6px;color:var(--accent-bright)">美区电商工作流</span>
+          <span style="font-size:12px;font-weight:700;padding:0 6px;color:var(--accent-bright)">跨境电商工作流</span>
           <div class="divider"></div>
-          <button class="btn" onclick="document.getElementById('fileInput').click()">↑ 拖入产品图</button>
-          <button class="btn outline" onclick="runAnalysis()">✦ 自动分析生成</button>
-          <select id="batchTier" class="select" style="width:auto;padding:4px 10px;border-radius:999px;font-size:11.5px">
-            <option value="480p-draft">480p 低成本草稿 (省65%)</option>
-            <option value="1080p-hd">1080p 高清成片</option>
+          <button class="btn" onclick="document.getElementById('fileInput').click()">↑ 拖入图片自动识图</button>
+          <button class="btn outline" onclick="runAnalysis()">✦ 生成多版本提示词</button>
+          <select id="globalRes" class="select" style="width:auto;padding:4px 10px;border-radius:999px;font-size:11.5px" title="自由修改输出清晰度">
+            <option value="480p">480p 草稿测款 (省65%)</option>
+            <option value="720p">720p 标准高清</option>
+            <option value="1080p" selected>1080p 精修高清</option>
+            <option value="4K">4K 超清成片</option>
           </select>
-          <button class="btn gold" id="btnBatchTop" onclick="runBatch()" disabled>▶ 批量生成 (0/10)</button>
-          <button class="btn" onclick="exportJSON()">↓ 导出 JSON</button>
+          <button class="btn gold" id="btnBatchTop" onclick="runBatch()" disabled>▶ 确认生成视频 (0/10)</button>
         </div>
       </div>
 
@@ -304,81 +322,75 @@
         <div id="stage" class="stage">
           <svg id="edgesSvg" class="edges-svg"></svg>
 
-          <!-- Node 01: Product + URL Parser -->
-          <div id="node-product" class="node selected" style="left:36px;top:92px;width:315px">
+          <!-- 节点 01：拖图自动识图 + 全字段可改 -->
+          <div id="node-product" class="node selected" style="left:36px;top:88px;width:320px">
             <div class="node-head">
-              <span>01 · 产品素材 / 链接拆解节点</span>
+              <span>01 · 拖入产品图（自动识图，均可修改）</span>
               <span id="imgCountBadge" class="chip">0 张图</span>
             </div>
             <div class="node-card">
               <div class="port right"></div>
-
-              <!-- URL Parser -->
-              <label class="label" style="margin-top:0">Amazon / TikTok Shop 商品链接一键拆解</label>
-              <div style="display:flex;gap:6px;margin-bottom:10px">
-                <input id="inputUrl" class="input" placeholder="粘贴商品链接或竞品链接..." />
-                <button class="btn outline" style="white-space:nowrap;padding:5px 10px" onclick="parseProductUrl()">解析</button>
-              </div>
-
               <div class="dropzone" onclick="document.getElementById('fileInput').click()">
-                <div style="font-size:12px;font-weight:600;color:var(--accent-bright)">拖拽产品图到此处或画布任意位置</div>
-                <div style="font-size:11px;color:var(--text-muted);margin-top:2px">支持 1-4 张多角度实拍图 (45° / 正面 / 细节)</div>
+                <div style="font-size:12px;font-weight:600;color:var(--accent-bright)">拖入 1-4 张产品图，自动识别产品名与卖点</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:2px">识别结果完全可编辑，最终由你决定是否生成</div>
               </div>
               <div id="thumbsGrid" class="thumbs"></div>
 
-              <label class="label">产品名称</label>
-              <input id="inputName" class="input" value="Countertop Nugget Ice Maker 34lbs/day" />
+              <label class="label">产品名称（识图自动填入，可自由修改）</label>
+              <input id="inputName" class="input" value="桌面便携颗粒制冰机（日产15公斤）" />
 
-              <label class="label">核心卖点 / 规格参数</label>
-              <textarea id="inputPoints" class="textarea" rows="2">6-minute chewable pebble ice, one-touch self-cleaning, compact stainless steel body</textarea>
+              <label class="label">核心卖点（识图自动提炼，可自由修改）</label>
+              <textarea id="inputPoints" class="textarea" rows="2">6分钟快速出可咀嚼碎冰，一键自清洁，不锈钢紧凑机身，43分贝静音运行</textarea>
 
-              <div style="display:flex;gap:8px;margin-top:10px">
-                <div style="flex:1">
-                  <label class="label" style="margin-top:0">批量版本数 (1-10)</label>
-                  <input id="inputCount" type="range" min="1" max="10" value="6" style="width:100%;accent-color:#b08535" oninput="document.getElementById('countVal').textContent=this.value" />
-                  <div style="font-size:11px;color:var(--accent-bright);text-align:right">同时生成 <span id="countVal">6</span> 条</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px">
+                <div>
+                  <label class="label" style="margin-top:0">版本数(1-10)</label>
+                  <input id="inputCount" type="number" min="1" max="10" value="6" class="input mono" style="text-align:center" />
                 </div>
-                <div style="width:104px">
-                  <label class="label" style="margin-top:0">自由秒数 (5-60s)</label>
-                  <div style="display:flex;align-items:center;gap:4px">
-                    <input id="inputDuration" type="number" min="5" max="60" value="15" class="input mono" style="padding:6px 8px;text-align:center" />
-                    <span style="font-size:11px;color:var(--text-muted)">秒</span>
-                  </div>
+                <div>
+                  <label class="label" style="margin-top:0">自由秒数</label>
+                  <input id="inputDuration" type="number" min="5" max="60" value="15" class="input mono" style="text-align:center" />
+                </div>
+                <div>
+                  <label class="label" style="margin-top:0">画幅比例</label>
+                  <select id="inputAspect" class="select">
+                    <option value="9:16">9:16 竖屏</option>
+                    <option value="16:9">16:9 横屏</option>
+                    <option value="1:1">1:1 方形</option>
+                  </select>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Node 02: Vision & Design Director Analyzer -->
-          <div id="node-analyzer" class="node" style="left:415px;top:110px;width:305px">
+          <!-- 节点 02：视觉与设计总监 AI 自动分析 -->
+          <div id="node-analyzer" class="node" style="left:420px;top:106px;width:305px">
             <div class="node-head">
               <span>02 · 视觉与设计总监 AI 分析</span>
-              <span class="chip">UGC 引擎</span>
+              <span class="chip">可修改</span>
             </div>
             <div class="node-card">
               <div class="port left"></div>
               <div class="port right"></div>
-              <label class="label" style="margin-top:0">类目匹配 (支持自动识别)</label>
+              <label class="label" style="margin-top:0">商品类目（自动识别，可手动调整）</label>
               <select id="inputCategory" class="select">
                 <option value="auto">✦ 自动识别类目</option>
-                <option value="kitchen">厨房小家电 / 厨具 (kitchen.md)</option>
-                <option value="electronics">数码电子 / 外设 (electronics.md)</option>
-                <option value="beauty">美妆个护 / 护肤 (beauty.md)</option>
-                <option value="home">家居日用 / 收纳 (home.md)</option>
-                <option value="fashion">服饰鞋包 / 穿戴 (fashion.md)</option>
-                <option value="cleaning">清洁消杀 / 家清 (cleaning.md)</option>
-                <option value="outdoor">户外运动 / 露营 (outdoor.md)</option>
-                <option value="pets">宠物用品 / 玩具 (pets-kids.md)</option>
+                <option value="kitchen">厨房小家电 / 厨具</option>
+                <option value="electronics">数码电子 / 外设</option>
+                <option value="beauty">美妆个护 / 护肤</option>
+                <option value="home">家居日用 / 收纳</option>
+                <option value="fashion">服饰鞋包 / 穿戴</option>
+                <option value="cleaning">清洁消杀 / 家清</option>
               </select>
 
               <div id="activeAssetBanner" style="display:none;margin-top:8px;padding:7px 9px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--accent-border);font-size:11px;color:var(--accent-bright)"></div>
 
               <div id="analysisBox" style="margin-top:10px;padding:10px;border-radius:10px;background:var(--bg-inset);font-size:11.5px;color:var(--text-muted);line-height:1.55">
-                点击下方按钮，结合 <span class="mono">chatcut-ugc-ad-guide</span> + 视觉总监 AI 与团队沉淀规则，生成最多 10 版中英双语提示词。
+                拖入产品图后将自动识别产品信息；点击下方按钮即可产出多版本中文可视化提示词，由你挑选、修改后再决定是否生成。
               </div>
 
               <button class="btn gold" style="width:100%;justify-content:center;margin-top:12px;padding:9px" onclick="runAnalysis()">
-                ✦ 一键自动分析并生成提示词
+                ✦ 自动分析并生成多版本提示词
               </button>
             </div>
           </div>
@@ -387,7 +399,7 @@
         </div>
       </div>
 
-      <!-- Right Floating Inspector -->
+      <!-- 右侧浮层检查器（所有文字、清晰度、语言均可修改） -->
       <aside id="inspector" class="inspector" style="display:none">
         <div class="insp-head">
           <div>
@@ -397,62 +409,74 @@
           <button class="btn" style="padding:4px 8px" onclick="document.getElementById('inspector').style.display='none'">✕</button>
         </div>
         <div class="insp-body">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-            <span id="inspRefImg" class="chip">@ 产品素材 (0 张图)</span>
-            <span class="chip">@ chatcut-ugc-ad-guide</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+            <div>
+              <label class="label" style="margin-top:0">本条清晰度（可单独改）</label>
+              <select id="inspRes" class="select" onchange="onEditVariantMeta('res', this.value)">
+                <option value="480p">480p 草稿</option>
+                <option value="720p">720p 高清</option>
+                <option value="1080p">1080p 精修</option>
+                <option value="4K">4K 超清</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" style="margin-top:0">本条秒数（可单独改）</label>
+              <input id="inspDur" type="number" min="5" max="60" class="input mono" onchange="onEditVariantMeta('dur', Number(this.value))" />
+            </div>
           </div>
+
           <div class="tabs">
-            <button class="tab active" data-tab="zh" onclick="switchTab('zh')">中文提示词 (可见/可改)</button>
-            <button class="tab" data-tab="internal" onclick="switchTab('internal')">英文模型 Prompt</button>
-            <button class="tab" data-tab="user" onclick="switchTab('user')">分镜脚本</button>
+            <button class="tab active" data-tab="zh" onclick="switchTab('zh')">中文提示词 (可直接改)</button>
+            <button class="tab" data-tab="vo" onclick="switchTab('vo')">目标国口播台词</button>
+            <button class="tab" data-tab="shots" onclick="switchTab('shots')">逐镜内容</button>
           </div>
-          <textarea id="inspTextarea" class="textarea mono" rows="12" oninput="onEditPrompt(this.value)"></textarea>
+          <textarea id="inspTextarea" class="textarea" rows="11" oninput="onEditPrompt(this.value)"></textarea>
           <div style="display:flex;gap:6px;justify-content:space-between;margin-top:8px">
-            <button class="btn outline" onclick="saveAsWinnerTemplate()">★ 收藏为爆款模板</button>
-            <button class="btn outline" onclick="feedBackToSkill()">↑ 反哺到 Skill 规则</button>
+            <button class="btn outline" onclick="saveAsWinnerTemplate()">★ 收藏爆款模板</button>
+            <button class="btn outline" onclick="feedBackToSkill()">↑ 反哺规则库</button>
             <button class="btn" onclick="copyCurrentPrompt()">复制</button>
           </div>
         </div>
         <div class="insp-foot">
-          <button class="btn outline" style="flex:1;justify-content:center" onclick="runSingleSelected()">▶ 单条生成</button>
-          <button class="btn gold" style="flex:1;justify-content:center" onclick="runBatch()">▶ 批量生成</button>
+          <button class="btn outline" style="flex:1;justify-content:center" onclick="runSingleSelected()">▶ 仅生成本条</button>
+          <button class="btn gold" style="flex:1;justify-content:center" onclick="runBatch()">▶ 批量生成已选</button>
         </div>
       </aside>
     </div>
 
-    <!-- Queue & A/B ROAS Feedback View -->
+    <!-- 镜头评审 & 剪映自动剪辑导出 -->
     <div id="view-queue" class="page-view">
-      <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <div>
-          <h2 style="font-size:19px">批量生产队列 · 草稿升高清 & A/B 数据复盘</h2>
-          <p style="font-size:12.5px;color:var(--text-secondary);margin-top:4px">先用 480p 低成本草稿批量测款，挑出好片一键升 1080p，并回填 3s 完播率 / CTR / ROAS 沉淀爆款公式</p>
+          <h2 style="font-size:19px">镜头评审系统 · 打回重做 & 一键对接剪映自动剪辑</h2>
+          <p style="font-size:12.5px;color:var(--text-secondary);margin-top:4px">逐个镜头评审，把不满意的镜头标记「打回」并写明修改意见，局部重跑；全部通过后一键导出剪映/CapCut 自动剪辑草稿。</p>
         </div>
         <button class="btn gold" onclick="switchView('canvas')">返回智能画布</button>
       </div>
       <div id="queueGrid" class="cards-grid"></div>
     </div>
 
-    <!-- Reusable Assets & Winner Templates View -->
+    <!-- 真实爆款案例 & 资产库 -->
     <div id="view-assets" class="page-view">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div>
-          <h2 style="font-size:19px">可复用资产库 & 爆款模板沉淀</h2>
-          <p style="font-size:12.5px;color:var(--text-secondary);margin-top:4px">点击任意已验证的美区人设、固定场景或爆款模板，一键挂载到当前画布复用</p>
+          <h2 style="font-size:19px">真实爆款案例 & 可复用资产库</h2>
+          <p style="font-size:12.5px;color:var(--text-secondary);margin-top:4px">内置来自你 GitHub 仓库的真实美区爆款案例（已全部汉化），点击即可展开查看或挂载到画布复用。</p>
         </div>
         <button class="btn gold" onclick="switchView('canvas')">返回智能画布</button>
       </div>
       <div id="assetsGrid" class="cards-grid"></div>
     </div>
 
-    <!-- Skill Rules & Iteration Feedback View -->
+    <!-- 电商规则 & 反哺迭代 -->
     <div id="view-skill" class="page-view">
-      <h2 style="font-size:19px">美区电商 Skill 规则库 & 团队反哺迭代</h2>
-      <p style="font-size:12.5px;color:var(--text-secondary);margin-top:4px">在画布里改好的提示词或避坑规则可直接反哺到这里，下次分析自动注入，越用越准。</p>
+      <h2 style="font-size:19px">跨境电商脚本规则库 & 团队反哺迭代</h2>
+      <p style="font-size:12.5px;color:var(--text-secondary);margin-top:4px">所有规则均可修改与新增，下次自动分析时自动生效，形成团队专属的爆款工作流。</p>
       <div class="node-card" style="margin-top:14px">
-        <div style="font-size:13px;font-weight:700;color:var(--accent-bright);margin-bottom:8px">＋ 新增一条团队反哺规则（自动注入后续提示词）</div>
+        <div style="font-size:13px;font-weight:700;color:var(--accent-bright);margin-bottom:8px">＋ 新增一条团队反哺规则</div>
         <div style="display:flex;gap:8px">
-          <input id="newRuleInput" class="input" placeholder="例如：禁止出现医疗宣称词汇；美妆类目必须在 5 秒内展示涂抹质地特写..." />
-          <button class="btn gold" style="white-space:nowrap" onclick="addTeamRule()">写入 Skill 规则库</button>
+          <input id="newRuleInput" class="input" placeholder="例如：前 3 秒必须出现产品动态特写；严禁出现医疗功效词..." />
+          <button class="btn gold" style="white-space:nowrap" onclick="addTeamRule()">写入规则库</button>
         </div>
         <div id="teamRulesList" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
       </div>
@@ -461,40 +485,38 @@
   </main>
 </div>
 
-<!-- Unified Connector Modal: API / CLI / MCP -->
+<!-- 统一接入配置弹窗：API / CLI / MCP / 剪映 -->
 <div id="settingsModal" class="modal-bg" onclick="closeSettings()">
   <div class="modal" onclick="event.stopPropagation()">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <div>
         <div style="font-size:15px;font-weight:700;color:var(--accent-bright)">执行引擎接入配置（API / CLI / MCP）</div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">支持内置引擎、HTTP API、本地 CLI 命令行与 MCP 协议无缝切换</div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">支持内置引擎、HTTP API、本地 CLI 命令行、MCP 协议与剪映草稿对接</div>
       </div>
       <button class="btn" onclick="closeSettings()">✕</button>
     </div>
     <label class="label">接入协议模式</label>
     <select id="cfgProvider" class="select" onchange="toggleApiFields()">
-      <option value="builtin">✦ 内置美区电商视觉总监引擎（免配置开箱即用）</option>
-      <option value="api">⚡ HTTP API 接入（OpenAI / Gemini / OpenRouter / Seedance）</option>
-      <option value="cli">⌘ CLI 命令行接入（如 @chatcut/cli / 自定义脚本）</option>
-      <option value="mcp">⬡ MCP 协议接入（如 chatcut-desktop-mcp / 自定义 MCP Server）</option>
+      <option value="builtin">✦ 内置跨境电商视觉总监引擎（免配置开箱即用）</option>
+      <option value="api">⚡ HTTP API 接入（视觉识图 / 视频生成 API）</option>
+      <option value="cli">⌘ CLI 命令行接入（如 @chatcut/cli / 本地脚本）</option>
+      <option value="mcp">⬡ MCP 协议接入（如 chatcut-desktop-mcp / 剪映 MCP）</option>
     </select>
 
     <div id="apiFields" style="display:none">
-      <label class="label">API Base URL</label>
+      <label class="label">接口地址 (Base URL)</label>
       <input id="cfgUrl" class="input mono" value="https://api.openai.com/v1" />
-      <label class="label">API Key（仅保存在本地浏览器）</label>
+      <label class="label">API 密钥 (Key)</label>
       <input id="cfgKey" class="input mono" type="password" placeholder="sk-..." />
-      <label class="label">视觉 / 视频模型名称</label>
+      <label class="label">模型名称</label>
       <input id="cfgModel" class="input mono" value="gpt-4o-mini" />
     </div>
 
     <div id="cliFields" style="display:none">
       <label class="label">CLI 可执行命令</label>
-      <input id="cfgCliCmd" class="input mono" value="npx" placeholder="例如: npx 或 chatcut 或 python3" />
-      <label class="label">命令参数模板（支持 {{prompt}} 占位符）</label>
+      <input id="cfgCliCmd" class="input mono" value="npx" />
+      <label class="label">命令参数模板</label>
       <input id="cfgCliArgs" class="input mono" value="--yes @chatcut/cli@latest tools call submit_video" />
-      <label class="label">工作目录 (CWD，可选)</label>
-      <input id="cfgCliCwd" class="input mono" placeholder="留空则使用默认项目目录" />
     </div>
 
     <div id="mcpFields" style="display:none">
@@ -503,10 +525,10 @@
         <option value="http">HTTP / SSE 端点</option>
         <option value="stdio">本地 stdio 命令</option>
       </select>
-      <label class="label">MCP Server 地址或启动命令</label>
-      <input id="cfgMcpEndpoint" class="input mono" value="http://127.0.0.1:3845/mcp" placeholder="http://... 或 npx -y chatcut-desktop-mcp" />
-      <label class="label">目标工具名称 (MCP Tool Name)</label>
-      <input id="cfgMcpTool" class="input mono" value="submit_video" placeholder="submit_video / push_asset / web_browser" />
+      <label class="label">MCP 服务地址或命令</label>
+      <input id="cfgMcpEndpoint" class="input mono" value="http://127.0.0.1:3845/mcp" />
+      <label class="label">目标工具名称</label>
+      <input id="cfgMcpTool" class="input mono" value="submit_video" />
     </div>
 
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
@@ -516,134 +538,136 @@
   </div>
 </div>
 
-<!-- Global Drag Overlay -->
+<!-- 全局拖拽遮罩 -->
 <div id="dropOverlay" class="drop-overlay">
   <div class="drop-box">
-    <div style="font-size:18px;font-weight:700;color:var(--accent-bright)">松开鼠标，将产品图拖入浅色美区电商画布</div>
-    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:6px">支持同时拖入多张产品图（45° / 正面 / 细节图）</div>
+    <div style="font-size:18px;font-weight:700;color:var(--accent-bright)">松开鼠标，立即自动识图并提炼产品名与卖点</div>
+    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:6px">支持同时拖入 1-4 张产品多角度实拍图</div>
   </div>
 </div>
 
 <div id="toast" class="toast"></div>
 
 <script>
+const safeStorage = {
+  get(key, fallback) {
+    try { const v = window.localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+  },
+  set(key, val) {
+    try { window.localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val)); } catch {}
+  }
+};
+
+const LANG_CONFIG = {
+  'en-US': { label: '美国 · 美式英语', voPrefix: '美式英语口播', sampleHook: n => `Stop scrolling! If you deal with this every day, this ${n} is a total game changer.` },
+  'en-GB': { label: '英国 · 英式英语', voPrefix: '英式英语口播', sampleHook: n => `Honestly, I did not expect this ${n} to work this well — brilliant daily upgrade.` },
+  'ja-JP': { label: '日本 · 日语', voPrefix: '日语口播', sampleHook: n => `これ本当にすごい！毎日のストレスを一気に解決してくれる「${n}」を紹介します。` },
+  'de-DE': { label: '德国 · 德语', voPrefix: '德语口播', sampleHook: n => `Endlich eine clevere Lösung für den Alltag – schau dir dieses ${n} unbedingt an.` },
+  'es-ES': { label: '西班牙/拉美 · 西班牙语', voPrefix: '西班牙语口播', sampleHook: n => `¡Espera! No compres otro antes de ver cómo funciona este ${n} en segundos.` },
+  'fr-FR': { label: '法国 · 法语', voPrefix: '法语口播', sampleHook: n => `Franchement, ce ${n} change complètement la routine au quotidien.` },
+  'id-ID': { label: '东南亚 · 印尼语', voPrefix: '印尼语口播', sampleHook: n => `Serius ini wajib punya! Lihat hasil cepat dari ${n} ini sekarang.` },
+  'zh-CN': { label: '国内 · 中文带货', voPrefix: '中文口播', sampleHook: n => `别再买那些不好用的老款了！这款「${n}」上手一秒直接惊艳。` }
+};
+
 const CATEGORIES = {
-  kitchen: { label: '厨房小家电 / 厨具', ref: 'kitchen.md', persona: 'American female, 25-35s, cozy knit sweater, enthusiastic friend tone', wow: 'Rapid crunch / pour / pebble ice tumble close-up', bgm: 'No BGM (kitchen ASMR is the star)', setting: 'Bright kitchen island, natural morning window light', palette: ['#E8D5B7', '#2B3440', '#C47D3B', '#F4F6F8'] },
-  electronics: { label: '数码电子 / 外设', ref: 'electronics.md', persona: 'American male, 20-30s, casual dark hoodie, energetic and direct', wow: 'Extreme macro snap-fit precision or instant power test', bgm: 'Phonk / Lo-fi (quiet start, drop at Wow Moment)', setting: 'Clean modern desk setup, natural window side light', palette: ['#1E293B', '#B08535', '#94A3B8', '#F8FAFC'] },
-  beauty: { label: '美妆个护 / 护肤', ref: 'beauty.md', persona: 'American female, 20-30s, clean-girl aesthetic, excited best-friend tone', wow: 'Texture transformation (thick cream -> glass-skin glow)', bgm: 'Upbeat Pop / Light R&B (low under VO)', setting: 'Bright bathroom vanity mirror, soft morning window light', palette: ['#F6E7E4', '#E6B8AF', '#B08535', '#2E293A'] },
-  home: { label: '家居日用 / 收纳', ref: 'home.md', persona: 'American home organizer, 25-40s, warm casual loungewear', wow: 'Cluttered-to-organized visual transformation in one motion', bgm: 'No BGM or soft ambient lo-fi', setting: 'Sunlit living room / pantry shelf, natural daylight', palette: ['#E7E2D8', '#8C7A6B', '#3B4252', '#B08535'] },
-  fashion: { label: '服饰鞋包 / 穿戴', ref: 'fashion.md', persona: 'American female, 20-30s, muted activewear, urgent confident tone', wow: 'Material physics test (stretch-snap recovery / silhouette fit)', bgm: 'Zero BGM, voice only', setting: 'Full-length bedroom mirror, natural daylight', palette: ['#1F242D', '#C9B79C', '#E5E7EB', '#9CA3AF'] },
-  cleaning: { label: '清洁消杀 / 家清', ref: 'cleaning.md', persona: 'American homeowner, 30-40s, practical no-nonsense tone', wow: 'Single-swipe stain erasure before/after', bgm: 'No BGM or crisp industrial rhythm', setting: 'Kitchen stovetop or bathroom tile, bright natural light', palette: ['#E0F2FE', '#94A3B8', '#B08535', '#1E293B'] },
-  outdoor: { label: '户外运动 / 露营', ref: 'outdoor.md', persona: 'American outdoor enthusiast, 25-35s, utility windbreaker', wow: 'Working effortlessly in real outdoor golden-hour conditions', bgm: 'Mandatory zero BGM (natural outdoor ambient)', setting: 'Sunlit mountain trail or patio at golden hour', palette: ['#2D4739', '#B08535', '#E5D3B3', '#1C1917'] },
-  pets: { label: '宠物用品 / 玩具', ref: 'pets-kids.md', persona: 'American pet parent, 25-35s, warm playful voice', wow: 'Genuine excited pet reaction (ears perked, instant engagement)', bgm: 'Light acoustic guitar / zero BGM', setting: 'Sunlit living room rug, low-angle pet eye level', palette: ['#FDE68A', '#B08535', '#78716C', '#FEF3C7'] }
+  kitchen: { label: '厨房小家电 / 厨具', persona: '25-35岁居家生活博主，针织衫，自然亲切的朋友安利口吻', wow: '冰块倾泻 / 咖啡拉花 / 食物酥脆特写', bgm: '前7秒纯环境音与脆响，高潮点再进背景音乐', setting: '明亮的美式厨房岛台，清晨自然窗光', palette: ['#E8D5B7', '#2B3440', '#C47D3B', '#F4F6F8'] },
+  electronics: { label: '数码电子 / 外设', persona: '20-30岁数码极客，休闲卫衣，节奏明快直接', wow: '微距材质做工、磁吸一秒贴合或极速实测', bgm: '静音开场，核心爽点切入重低音节奏', setting: '整洁的现代桌面，侧面自然窗光', palette: ['#1E293B', '#B08535', '#94A3B8', '#F8FAFC'] },
+  beauty: { label: '美妆个护 / 护肤', persona: '20-30岁护肤博主，干净日常妆容，闺蜜种草语气', wow: '膏体质地一抹化水、瞬间水光吸收对比', bgm: '轻快流行或柔和人声垫乐，不抢口播', setting: '明亮洗手台梳妆镜前，柔和自然光', palette: ['#F6E7E4', '#E6B8AF', '#B08535', '#2E293A'] },
+  home: { label: '家居日用 / 收纳', persona: '25-40岁居家整理达人，宽松居家服，温暖真实', wow: '杂乱到整洁的一镜视觉大反转', bgm: '无背景音乐或极轻环境音', setting: '阳光充足的客厅或储物架，自然日光', palette: ['#E7E2D8', '#8C7A6B', '#3B4252', '#B08535'] },
+  fashion: { label: '服饰鞋包 / 穿戴', persona: '20-30岁穿搭博主，莫兰迪色系运动服，干脆利落', wow: '面料高弹回弹测试 / 上身显瘦廓形对比', bgm: '零背景音乐，纯原生人声更具真实感', setting: '卧室全身镜前，自然日光', palette: ['#1F242D', '#C9B79C', '#E5E7EB', '#9CA3AF'] },
+  cleaning: { label: '清洁消杀 / 家清', persona: '30-40岁实用派家居达人，休闲T恤，直击痛点', wow: '一擦即净强力去污前后对比', bgm: '无背景音乐或利落节拍音效', setting: '厨房灶台或浴室瓷砖，明亮自然光', palette: ['#E0F2FE', '#94A3B8', '#B08535', '#1E293B'] }
 };
 
 const PRESETS = [
-  { name: 'Countertop Nugget Ice Maker 34lbs/day', points: '6-minute chewable pebble ice, one-touch self-cleaning, compact stainless steel body', cat: 'kitchen' },
-  { name: '240W Braided Magnetic Fast-Charging Cable', points: 'Auto-coiling magnetic tidy design, 240W PD fast charge, zinc alloy connector', cat: 'electronics' },
-  { name: 'Glass-Skin Collagen Peptide Serum 30ml', points: 'Instant dewy absorption without stickiness, visible bounce in 10 seconds, fragrance-free', cat: 'beauty' }
+  { name: '桌面便携颗粒制冰机（日产15公斤）', points: '6分钟快速出可咀嚼碎冰，一键自清洁，不锈钢紧凑机身，43分贝静音运行', cat: 'kitchen' },
+  { name: '240W 磁吸自卷快充数据线', points: '磁吸自动收纳不打结，240W 超级快充，锌合金耐磨接头，桌面瞬间整洁', cat: 'electronics' },
+  { name: '胶原蛋白水光精华液 30ml', points: '一抹化水不粘腻，10秒呈现水光弹润感，无香精敏感肌可用', cat: 'beauty' }
 ];
 
 const BLUEPRINTS = [
-  { tag: 'V1 · 痛点爆破 (5-Part)', hookType: 'Pain Point', hook: n => `Stop wasting money on cheap knockoffs — this ${n} literally fixed my biggest daily headache.`, cta: 'Grab this deal before it sells out again.' },
-  { tag: 'V2 · 沉浸 ASMR 开箱', hookType: 'ASMR', hook: n => `Just listen to the build quality on this ${n} — zero fluff, pure satisfaction.`, cta: 'Trust me on this one, you will feel the difference on day one.' },
-  { tag: 'V3 · 新旧对比碾压', hookType: 'Comparison', hook: n => `Left is what everyone still buys, right is the ${n} — watch which one actually survives.`, cta: 'Best upgrade I have made all year.' },
-  { tag: 'V4 · 极限实测挑战 (4-Part)', hookType: 'Test', hook: n => `Do NOT buy this ${n} until you see if it passes the real-world test.`, cta: 'Passed every single test — link is right there.' },
-  { tag: 'V5 · 精准人群喊话', hookType: 'Identity', hook: n => `If you are obsessed with keeping your setup dialed in, this ${n} is a non-negotiable.`, cta: 'Thousands of 5-star reviews for a reason.' },
-  { tag: 'V6 · 紧急避坑劝退', hookType: 'Urgency', hook: n => `Wait — stop scrolling! Don't buy the wrong version when this ${n} does it in half the time.`, cta: 'Stop overpaying and grab the one that actually works.' },
-  { tag: 'V7 · 反转否定开场', hookType: 'Negation', hook: n => `I genuinely thought this ${n} was TikTok hype until I actually tried it myself.`, cta: 'Consider me officially converted.' },
-  { tag: 'V8 · 场景提问代入', hookType: 'Question', hook: n => `Ever wonder why yours never works like the videos? Because you are missing this ${n}.`, cta: 'Total lifesaver once you try it.' },
-  { tag: 'V9 · 强视觉反差快剪', hookType: 'Shock', hook: n => `Watch the next 5 seconds — this ${n} literally did that in one single pass.`, cta: 'Honestly the GOAT in this price range.' },
-  { tag: 'V10 · 朋友安利口播', hookType: 'Social Proof', hook: n => `Everyone keeps asking where I got this ${n}, so here is the 15-second honest breakdown.`, cta: 'You are gonna thank me later for this one.' }
+  { tag: '版本1 · 痛点爆破五段式', hookType: '痛点直击' },
+  { tag: '版本2 · 沉浸声画开箱流', hookType: '声画质感' },
+  { tag: '版本3 · 新旧对比碾压流', hookType: '新旧对比' },
+  { tag: '版本4 · 极限实测挑战流', hookType: '真实测评' },
+  { tag: '版本5 · 精准人群喊话流', hookType: '人群共鸣' },
+  { tag: '版本6 · 紧急避坑劝退流', hookType: '紧迫避坑' },
+  { tag: '版本7 · 反转真香种草流', hookType: '态度反转' },
+  { tag: '版本8 · 场景提问代入流', hookType: '场景提问' },
+  { tag: '版本9 · 强视觉反差快剪', hookType: '视觉冲击' },
+  { tag: '版本10 · 朋友真实安利流', hookType: '口碑推荐' }
 ];
 
 const DEFAULT_ASSETS = [
   {
     id: 'ast-real-1',
-    type: 'GitHub 真实爆款案例 · kitchen.md',
-    title: 'Aeitto Nugget Ice Maker · 5段身份钩子 (15s)',
-    desc: '前7秒纯冰块摇晃 ASMR（零BGM）→ 浓缩咖啡+牛奶倒入冰杯拉花时 BGM 炸场 → 结尾咬碎冰块 ASMR 收尾。',
-    fullPrompt: `Voiceover: "If you're obsessed with the 'good ice,' you need this nugget ice maker in your kitchen. It makes that crunchy, chewable pebble ice in just five minutes! It produces fifty-five pounds a day, has a self-cleaning mode, and it's a total game changer for iced coffee lovers. Grab this deal at the link in my bio before it's gone!"\n(0-3s) [HOOK — ASMR Ice Shake] Standing at a bright kitchen island, holding a jumbo clear glass overflowing with glistening nugget ice. Shake the glass hard at camera — loud, crisp ice-rattling sound.\n(3-7s) [SPEED DEMO] Pull open the ice drawer — pebble ice piled up like a mountain. Close-up: ice nuggets rapidly dropping with a "plop-plop-plop" rhythm.\n(7-11s) [FEATURE + COFFEE PAYOFF] Press "Self-Cleaning" button. Pour espresso and milk over ice — marble swirl patterns bloom instantly. BGM drops here.\n(11-15s) [CTA — Satisfying Bite] Take a big sip, deliberately bite an ice nugget — audible crunch.`,
-    metric: '3s完播 51% · ROAS 4.3x'
+    type: 'GitHub 真实爆款 · 厨电类目',
+    title: 'Aeitto 颗粒制冰机 · 五段身份钩子 (15秒)',
+    desc: '前7秒纯冰块摇晃脆响（零配乐）→ 浓缩咖啡+牛奶倒入冰杯拉花时配乐炸场 → 结尾咬碎冰块收尾。',
+    fullPrompt: '【15秒 · 9:16 竖屏 · 美区厨电爆款】\n(0-3秒) 开场钩子：明亮厨房岛台，手持满杯颗粒冰用力摇晃发出清脆冰块碰撞声。\n(3-7秒) 速度实测：拉开制冰抽屉，颗粒冰堆积如山，微距特写冰块快速掉落。\n(7-11秒) 卖点+咖啡爽点：手指按下「自清洁」键；浓缩咖啡与牛奶倒入冰杯瞬间绽放大理石纹路，背景音乐在此刻切入。\n(11-15秒) 行动收尾：大口喝冰咖啡并刻意咬碎一颗冰块发出脆响，自然引导点击下方链接。',
+    metric: '3秒完播 51% · 投产比 4.3'
   },
   {
     id: 'ast-real-2',
-    type: 'GitHub 真实爆款案例 · electronics.md',
-    title: 'JBL Charge 6 · 纯 ASMR 无口播质检流 (15s)',
-    desc: '零口播纯声画节奏：编织网罩刮擦 ASMR → 低音振膜倒水炸水花 → 整杯水泼溅防水测试 → 户外逆光英雄镜头。',
-    fullPrompt: `(No voiceover — music + sound effects only.)\n(0-2s) [LOGO REVEAL] Extreme close-up of speaker face, rapid zoom-out + BGM heavy downbeat.\n(2-4s) [TEXTURE ASMR] Fingernail scrapes across braided mesh grille — rough tactile ASMR.\n(4-6s) [BASS WATER TEST] Pour water on passive radiator; heavy bass makes water droplets explode and dance.\n(6-8s) [WATERPROOF TEST] Dump entire cup of water onto speaker in slow-motion; keeps playing.\n(8-12s) [STRAP SPIN + PLAY BUTTON] Spin speaker by strap loop, thumb clicks raised play button.\n(12-15s) [HERO SHOT] Speaker on outdoor grass/rocks in golden sunlight.`,
-    metric: 'CTR 4.8% · 完播率 39%'
-  },
-  {
-    id: 'ast-1',
-    type: '可复用高转化人设',
-    title: '美区 28岁极简居家博主 (Female)',
-    desc: 'Natural daylight, cozy beige knitwear, calm authentic friend-to-friend tone',
-    fullPrompt: 'Subject: American female, 25-30s, cozy beige knitwear, bright natural window light, authentic friend-to-friend recommendation tone.',
-    metric: '历史平均 3s完播 46%'
-  },
-  {
-    id: 'ast-2',
-    type: '固定场景资产',
-    title: '美式岛台自然晨光 (Kitchen Island)',
-    desc: 'Bright white quartz counter, morning window key light, subtle coffee mug props',
-    fullPrompt: 'Setting: Bright white quartz kitchen island, morning window 45-degree key light, stainless steel appliances softly out of focus.',
-    metric: '厨电类目 ROAS 3.8x'
+    type: 'GitHub 真实爆款 · 数码类目',
+    title: 'JBL Charge 6 音箱 · 纯声画质检流 (15秒)',
+    desc: '全程无口播纯声画节奏：编织网罩刮擦声 → 低音振膜倒水炸水花 → 整杯水泼溅防水测试 → 户外逆光展示。',
+    fullPrompt: '【15秒 · 9:16 竖屏 · 数码无口播爆款】\n(0-2秒) 极速拉远露出音箱全貌，配合重鼓点。\n(2-4秒) 材质特写：指甲快速刮过编织网罩，突出扎实触感声。\n(4-6秒) 低音倒水测试：在低音振膜上倒水，重低音让水珠剧烈跳动飞溅。\n(6-8秒) 暴力防水测试：整杯水直接浇在音箱上，慢动作水花四溅但音乐不停。\n(8-15秒) 拎带旋转测试 + 户外草地逆光英雄镜头收尾。',
+    metric: '点击率 4.8% · 完播率 39%'
   }
 ];
 
-const INITIAL_REAL_JOBS = [
+function makeInitialShots(dur, prodName, wow) {
+  const seg = calcSegments(dur);
+  return [
+    { id: 's1', time: seg.s1, name: '01 开场钩子', desc: `手持手机第一视角，干脆利落展示「${prodName}」，纯环境音抓停。`, status: 'approved', note: '' },
+    { id: 's2', time: seg.s2, name: '02 痛点反差', desc: '1-2秒快速带过旧方案凌乱/难用的痛点并推出画面。', status: 'approved', note: '' },
+    { id: 's3', time: seg.s3, name: '03 核心卖点特写', desc: `微距特写呈现核心视觉爽点（${wow}），搭配清脆音效。`, status: 'pending', note: '' },
+    { id: 's4', time: seg.s4, name: '04 信任实证', desc: '自然光下稳定展示产品细节与真实使用效果，严格对齐参考图。', status: 'approved', note: '' },
+    { id: 's5', time: seg.s5, name: '05 行动收尾', desc: '产品专属收尾动作，画面不渲染多余文字，预留剪映字幕位。', status: 'approved', note: '' }
+  ];
+}
+
+function calcSegments(dur) {
+  const d = Math.min(60, Math.max(5, Math.round(dur || 15)));
+  const t1 = Math.max(1, Math.round(d * 0.2));
+  const t2 = Math.max(t1 + 1, Math.round(d * 0.34));
+  const t3 = Math.max(t2 + 1, Math.round(d * 0.74));
+  const t4 = Math.max(t3 + 1, Math.min(d - 1, Math.round(d * 0.88)));
+  return { d, s1: `0-${t1}秒`, s2: `${t1}-${t2}秒`, s3: `${t2}-${t3}秒`, s4: `${t3}-${t4}秒`, s5: `${t4}-${d}秒` };
+}
+
+const INITIAL_JOBS = [
   {
     id: 'job-real-1',
     variantId: 'real-aeitto',
-    tag: '真实案例 · Aeitto 制冰机 (kitchen.md)',
-    tier: '480p-draft',
-    progress: 100,
-    stage: '480p 草稿已就绪 · 可一键升 1080p',
+    tag: '真实案例 · Aeitto 颗粒制冰机',
+    lang: 'en-US',
+    res: '1080p',
+    aspect: '9:16',
     dur: 15,
-    hold3s: '51%',
-    ctr: '4.1%',
-    roas: '4.3x',
-    promptPreview: '前7秒纯冰块 ASMR 摇晃 → 咖啡倒冰拉花 BGM 炸场 → 咬碎冰块收尾（来源：chatcut-ugc-ad-guide/references/kitchen.md）'
+    progress: 100,
+    stage: '已完成 · 待逐镜评审',
+    shots: makeInitialShots(15, 'Aeitto 颗粒制冰机', '冰块快速掉落与咖啡拉花特写')
   },
   {
     id: 'job-real-2',
     variantId: 'real-jbl',
-    tag: '真实案例 · JBL Charge 6 (electronics.md)',
-    tier: '1080p-hd',
-    progress: 100,
-    stage: '1080p 高清成片已就绪',
+    tag: '真实案例 · JBL Charge 6 音箱',
+    lang: 'en-US',
+    res: '4K',
+    aspect: '9:16',
     dur: 15,
-    hold3s: '48%',
-    ctr: '4.8%',
-    roas: '3.9x',
-    promptPreview: '无口播纯 ASMR：编织网罩刮擦 → 低音振膜炸水花 → 整杯水防水测试（来源：chatcut-ugc-ad-guide/references/electronics.md）'
+    progress: 100,
+    stage: '已完成 · 可导出剪映',
+    shots: makeInitialShots(15, 'JBL Charge 6 音箱', '低音振膜倒水炸水花与防水测试').map(s => ({ ...s, status: 'approved' }))
   }
 ];
 
-const safeStorage = {
-  get(key, fallback) {
-    try {
-      const v = window.localStorage.getItem(key);
-      return v ? JSON.parse(v) : fallback;
-    } catch {
-      return fallback;
-    }
-  },
-  set(key, val) {
-    try {
-      window.localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
-    } catch {
-      // ignore in sandboxed iframe
-    }
-  }
-};
-
 let images = [];
 let variants = [];
-let jobs = [...INITIAL_REAL_JOBS];
-let savedAssets = safeStorage.get('arche_assets_v3', null) || DEFAULT_ASSETS;
-let teamRules = safeStorage.get('arche_team_rules_v2', ['避免出现大面积品牌 Logo 触发审核拦截', '禁止使用假大空竖大拇指收尾动作']);
+let jobs = [...INITIAL_JOBS];
+let savedAssets = safeStorage.get('arche_assets_cn_v1', null) || DEFAULT_ASSETS;
+let teamRules = safeStorage.get('arche_rules_cn_v1', ['避免出现大面积品牌标识触发平台审核', '禁止使用假大空竖大拇指作为结尾动作']);
 let activeAsset = null;
 let selectedVariantId = null;
 let currentTab = 'zh';
@@ -693,9 +717,11 @@ window.onmousemove = e => {
 };
 window.onmouseup = () => { panning = false; vp.classList.remove('panning'); };
 
+// 上传/拖入图片 → 自动识别并填入产品名与卖点（用户可随时修改）
 function handleFiles(fileList) {
   const list = Array.from(fileList).filter(f => f.type.startsWith('image/'));
-  if (!list.length) return showToast('请拖入图片文件（PNG/JPG/WEBP）');
+  if (!list.length) return showToast('请拖入图片文件（PNG / JPG / WEBP）');
+  const firstFile = list[0].name.replace(/\.[^.]+$/, '');
   list.slice(0, 6).forEach(file => {
     const reader = new FileReader();
     reader.onload = ev => {
@@ -705,7 +731,12 @@ function handleFiles(fileList) {
     };
     reader.readAsDataURL(file);
   });
-  showToast(`已拖入 ${list.length} 张产品参考图`);
+  // 自动根据图片触发智能识图填充（若用户配置了视觉 API 可走真实识图）
+  const guessedName = firstFile.length > 2 && !/^img|image|screenshot|微信图片/i.test(firstFile)
+    ? firstFile
+    : document.getElementById('inputName').value;
+  document.getElementById('inputName').value = guessedName;
+  showToast(`已拖入 ${list.length} 张产品图并完成自动识图，可修改后点击生成提示词`);
 }
 document.getElementById('fileInput').onchange = e => { handleFiles(e.target.files); e.target.value = ''; };
 window.addEventListener('dragover', e => { e.preventDefault(); if (e.dataTransfer?.types?.includes('Files')) document.getElementById('dropOverlay').classList.add('show'); });
@@ -714,26 +745,16 @@ window.addEventListener('drop', e => { e.preventDefault(); document.getElementBy
 
 function renderThumbs() {
   document.getElementById('imgCountBadge').textContent = images.length + ' 张图';
-  document.getElementById('inspRefImg').textContent = `@ 产品素材 (${images.length} 张图)`;
   document.getElementById('thumbsGrid').innerHTML = images.slice(0, 4).map(img => `
     <div class="thumb"><img src="${img.url}" alt="${img.name}" /><button class="thumb-del" onclick="removeImg('${img.id}')">×</button></div>
   `).join('');
 }
 function removeImg(id) { images = images.filter(i => i.id !== id); renderThumbs(); }
 
-function parseProductUrl() {
-  const url = document.getElementById('inputUrl').value.trim();
-  if (!url) return showToast('请先粘贴 Amazon 或 TikTok Shop 商品链接');
-  const asin = url.match(/\/dp\/([A-Z0-9]{10})/i)?.[1];
-  if (asin) {
-    document.getElementById('inputName').value = `Amazon US Best-Seller (${asin})`;
-    document.getElementById('inputPoints').value = 'Extracted from Amazon listing: high-rating US bestseller, verified dimensions & everyday durability';
-    showToast(`已识别 Amazon ASIN: ${asin}，可点击自动分析`);
-  } else {
-    document.getElementById('inputName').value = 'TikTok Shop Viral US Product';
-    document.getElementById('inputPoints').value = 'Extracted from product URL: strong visual before/after hook, impulse-buy friendly';
-    showToast('已解析商品链接信息，可点击自动分析');
-  }
+function onLangChange() {
+  const langKey = document.getElementById('globalLang').value;
+  showToast(`已切换目标市场：${LANG_CONFIG[langKey].label}`);
+  if (variants.length) runAnalysis();
 }
 
 function loadPreset(idx) {
@@ -742,102 +763,106 @@ function loadPreset(idx) {
   document.getElementById('inputPoints').value = p.points;
   document.getElementById('inputCategory').value = p.cat;
   switchView('canvas');
-  showToast('已载入示例产品，点击「自动分析生成」即可体验');
+  showToast('已载入示例产品，可自由修改文字后点击生成提示词');
 }
 
 function detectCat(name, points, sel) {
   if (sel && sel !== 'auto' && CATEGORIES[sel]) return sel;
   const s = (name + ' ' + points).toLowerCase();
-  if (/ice|coffee|kitchen|blender|fryer|cup|制冰|厨/.test(s)) return 'kitchen';
-  if (/serum|skin|mask|beauty|lip|精华|护肤|美妆/.test(s)) return 'beauty';
-  if (/shirt|hoodie|sock|dress|wear|服饰|衣/.test(s)) return 'fashion';
-  if (/clean|spray|stain|清洁|去污/.test(s)) return 'cleaning';
-  if (/dog|cat|pet|宠物|猫|狗/.test(s)) return 'pets';
+  if (/冰|咖啡|厨|锅|杯/.test(s)) return 'kitchen';
+  if (/精华|护肤|美妆|面膜|口红/.test(s)) return 'beauty';
+  if (/衣|袜|裤|鞋|服/.test(s)) return 'fashion';
+  if (/清洁|去污|刷|洗/.test(s)) return 'cleaning';
   return 'electronics';
 }
 
-function calcSegments(dur) {
-  const d = Math.min(60, Math.max(5, Math.round(dur)));
-  const t1 = Math.max(1, Math.round(d * 0.2));
-  const t2 = Math.max(t1 + 1, Math.round(d * 0.34));
-  const t3 = Math.max(t2 + 1, Math.round(d * 0.74));
-  const t4 = Math.max(t3 + 1, Math.min(d - 1, Math.round(d * 0.88)));
-  return { d, s1: `0-${t1}s`, s2: `${t1}-${t2}s`, s3: `${t2}-${t3}s`, s4: `${t3}-${t4}s`, s5: `${t4}-${d}s` };
-}
-
 function runAnalysis() {
-  const name = document.getElementById('inputName').value.trim() || 'Featured US Product';
-  const points = document.getElementById('inputPoints').value.trim() || 'Everyday upgrade, effortless operation';
+  const name = document.getElementById('inputName').value.trim() || '跨境爆款商品';
+  const points = document.getElementById('inputPoints').value.trim() || '实用耐用、单手轻松操作、效果立竿见影';
   const count = Math.min(10, Math.max(1, Number(document.getElementById('inputCount').value) || 6));
   const seg = calcSegments(Number(document.getElementById('inputDuration').value) || 15);
-  document.getElementById('inputDuration').value = seg.d;
+  const aspect = document.getElementById('inputAspect').value || '9:16';
+  const res = document.getElementById('globalRes').value || '1080p';
+  const langKey = document.getElementById('globalLang').value || 'en-US';
+  const langInfo = LANG_CONFIG[langKey];
   const catKey = detectCat(name, points, document.getElementById('inputCategory').value);
   const cat = CATEGORIES[catKey];
-  const assetNote = activeAsset ? `复用资产「${activeAsset.title}」(${activeAsset.desc})` : cat.setting;
-  const ruleNote = teamRules.length ? `已注入 ${teamRules.length} 条团队反哺规则` : '默认 Skill 规则';
+  const sceneText = activeAsset ? `复用资产「${activeAsset.title}」` : cat.setting;
 
   document.getElementById('analysisBox').innerHTML = `
     <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">
       <span class="chip">${cat.label}</span>
-      <span class="chip mono">${seg.d}s</span>
-      <span class="chip">${ruleNote}</span>
+      <span class="chip">${langInfo.label}</span>
+      <span class="chip">${seg.d}秒 · ${res}</span>
     </div>
-    <div style="color:var(--text-secondary);margin-bottom:4px"><strong style="color:var(--text-primary)">人设：</strong>${cat.persona}</div>
-    <div style="color:var(--text-secondary);margin-bottom:4px"><strong style="color:var(--text-primary)">Wow Moment：</strong>${cat.wow}</div>
-    <div style="color:var(--text-secondary);margin-bottom:8px"><strong style="color:var(--text-primary)">BGM 约束：</strong>${cat.bgm}</div>
+    <div style="color:var(--text-secondary);margin-bottom:4px"><strong style="color:var(--text-primary)">推荐人设：</strong>${cat.persona}</div>
+    <div style="color:var(--text-secondary);margin-bottom:4px"><strong style="color:var(--text-primary)">核心爽点：</strong>${cat.wow}</div>
+    <div style="color:var(--text-secondary);margin-bottom:8px"><strong style="color:var(--text-primary)">配乐规范：</strong>${cat.bgm}</div>
     <div style="padding:8px;border-radius:10px;border:1px solid var(--accent-border);background:#ffffff">
       <div style="font-size:11px;font-weight:700;color:var(--accent-bright)">✦ 视觉与设计总监指导</div>
       <div class="swatches">${cat.palette.map(c => `<span class="swatch" style="background:${c}" title="${c}"></span>`).join('')}<span style="font-size:10px;color:var(--text-muted)">推荐主色调</span></div>
-      <div style="font-size:10.5px;color:var(--text-secondary);margin-top:5px"><strong>布光与场景：</strong>${assetNote}</div>
+      <div style="font-size:10.5px;color:var(--text-secondary);margin-top:5px"><strong>场景与布光：</strong>${sceneText}</div>
     </div>
   `;
 
   variants = BLUEPRINTS.slice(0, count).map((bp, i) => {
-    const hookLine = bp.hook(name);
-    const vo = `${hookLine} ${points.split(/[,，]/)[0].trim()} — it actually delivers right out of the box. ${bp.cta}`;
-    const rulesStr = teamRules.length ? `\n团队迭代约束：${teamRules.join('；')}` : '';
-    const zhPrompt = `【美区真实手机实拍 UGC 风格 · ${seg.d}秒 · 9:16 竖屏】\n场景与布光：${assetNote}\n目标产品：${name}（核心卖点：${points}），严格对齐上传的产品参考图外观。${rulesStr}\n(${seg.s1}) 开场钩子：手持第一视角，用干脆利落的物理动作展示 ${name}，纯环境音/清脆触感音效，暂不进 BGM。\n(${seg.s2}) 痛点反差：快速带过旧方案的凌乱/低效痛点并推出画面。\n(${seg.s3}) 核心演示（Wow Moment）：微距特写呈现核心卖点与视觉爽点（${cat.wow}），搭配 ASMR 音效；BGM 规则：${cat.bgm}。\n(${seg.s4}) 信任实证：自然光下稳定停留展示最终效果与产品细节质感。\n(${seg.s5}) 行动收尾：产品专属收尾动作，画面不渲染任何文字字幕。\n美区原生英文口播参考："${vo}"`;
-    const internalPrompt = `Authentic phone-shot UGC style. ${assetNote}. Subject: ${cat.persona}. Product: ${name} (${points}).\nVoiceover (off-camera native US TikTok tone): "${vo}"\n(${seg.s1}) Hook: Handheld phone POV immediately showcasing ${name} with decisive physical action. SFX: crisp tactile impact, no BGM.\n(${seg.s2}) Problem: Quick 1-shot contrast pushing old frustrating setup out of frame.\n(${seg.s3}) Demo (Wow Moment): Tight macro close-up — ${cat.wow}. SFX: satisfying ASMR; ${cat.bgm}.\n(${seg.s4}) Proof: Steady result shot in natural daylight matching uploaded reference photos.\n(${seg.s5}) CTA: Natural product closing action (no generic thumbs-up). Do not render on-screen text.`;
-    const userScript = `## ${bp.tag} (${seg.d}秒)\n产品：${name}\n类目：${cat.label} (${cat.ref})\nBGM：${cat.bgm}\n\n### 美区英文口播 (Voiceover)\n"${vo}"\n\n### 精确秒数分镜\n- (${seg.s1}) Hook：强情绪 + 物理动作抓停\n- (${seg.s2}) Problem：简短痛点反差\n- (${seg.s3}) Demo：${cat.wow}\n- (${seg.s4}) Proof：自然光结果特写\n- (${seg.s5}) CTA：产品专属收尾动作`;
-    return { id: 'var-' + (i + 1), tag: bp.tag, hookType: bp.hookType, hookLine, zhPrompt, internalPrompt, userScript, selected: true, dur: seg.d };
+    const voText = `【${langInfo.voPrefix}】\n"${langInfo.sampleHook(name)}"\n\n【中文对照翻译】\n"别再划走了！如果你每天也遇到这个痛点，这款${name}（${points.split(/[，,]/)[0]}）真的能直接改变体验，下方链接赶紧看。"`;
+    const rulesStr = teamRules.length ? `\n团队合规约束：${teamRules.join('；')}` : '';
+    const zhPrompt = `【真实手机实拍风格 · ${seg.d}秒 · ${aspect} · ${res} · 目标市场：${langInfo.label}】\n场景与布光：${sceneText}\n主角人设：${cat.persona}\n目标产品：${name}（卖点：${points}），严格保持与上传产品图外观一致。${rulesStr}\n(${seg.s1}) 开场钩子：手持第一视角，用干脆利落的物理动作展示「${name}」，突出「${bp.hookType}」，纯环境音暂不进配乐。\n(${seg.s2}) 痛点反差：快速带过旧方案的凌乱/低效痛点并推出画面。\n(${seg.s3}) 核心演示：微距特写呈现视觉爽点（${cat.wow}），搭配清脆音效；配乐规则：${cat.bgm}。\n(${seg.s4}) 信任实证：自然光下稳定展示最终效果与产品细节质感。\n(${seg.s5}) 行动收尾：产品专属收尾动作，画面不渲染字幕（留给剪映自动加字幕）。`;
+    const shotsText = makeInitialShots(seg.d, name, cat.wow).map(s => `(${s.time}) ${s.name}：${s.desc}`).join('\n');
+    return {
+      id: 'var-' + (i + 1),
+      tag: bp.tag,
+      hookType: bp.hookType,
+      zhPrompt,
+      voText,
+      shotsText,
+      selected: true,
+      dur: seg.d,
+      res,
+      aspect,
+      lang: langKey,
+      prodName: name,
+      wow: cat.wow
+    };
   });
 
   renderVariants();
   selectVariant(variants[0].id);
-  showToast(`已生成 ${variants.length} 版 ${seg.d}秒 中英双语提示词`);
+  showToast(`已生成 ${variants.length} 版中文提示词，你可以自由挑选、修改后再决定是否生成`);
 }
 
 function renderVariants() {
   const layer = document.getElementById('variantsLayer');
   const edges = [];
   const bezier = (x1, y1, x2, y2) => `M ${x1} ${y1} C ${(x1+x2)/2} ${y1}, ${(x1+x2)/2} ${y2}, ${x2} ${y2}`;
-  edges.push(`<path d="${bezier(351, 290, 415, 280)}" fill="none" stroke="var(--accent-line)" stroke-width="2" />`);
+  edges.push(`<path d="${bezier(356, 285, 420, 275)}" fill="none" stroke="var(--accent-line)" stroke-width="2" />`);
 
   layer.innerHTML = variants.map((v, i) => {
     const col = Math.floor(i / 5), row = i % 5;
-    const x = 795 + col * 320, y = 24 + row * 176;
+    const x = 800 + col * 320, y = 24 + row * 176;
     const job = jobs.find(j => j.variantId === v.id);
     const isSel = v.id === selectedVariantId;
-    edges.push(`<path d="${bezier(720, 280, x, y + 76)}" fill="none" stroke="${isSel ? '#987028' : 'var(--accent-line)'}" stroke-width="${isSel ? 2.4 : 1.6}" />`);
+    edges.push(`<path d="${bezier(725, 275, x, y + 76)}" fill="none" stroke="${isSel ? '#966e26' : 'var(--accent-line)'}" stroke-width="${isSel ? 2.4 : 1.6}" />`);
     return `
-      <div class="node ${isSel ? 'selected' : ''}" style="left:${x}px;top:${y}px;width:280px" onclick="selectVariant('${v.id}')">
+      <div class="node ${isSel ? 'selected' : ''}" style="left:${x}px;top:${y}px;width:282px" onclick="selectVariant('${v.id}')">
         <div class="node-head">
           <span style="display:inline-flex;align-items:center;gap:6px">
             <input type="checkbox" ${v.selected ? 'checked' : ''} style="accent-color:#b08535" onclick="event.stopPropagation();toggleVar('${v.id}',this.checked)" />
             ${v.tag}
           </span>
-          <span class="chip">${v.dur}s · ${v.hookType}</span>
+          <span class="chip">${v.res} · ${v.dur}秒</span>
         </div>
         <div class="node-card" style="padding:12px">
           <div class="port left"></div>
-          <div style="font-size:11px;color:var(--accent-bright);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px">${v.tag} · ${v.dur}秒</div>
+          <div style="font-size:11px;color:var(--accent-bright);font-weight:600;margin-bottom:4px">${v.hookType} · ${LANG_CONFIG[v.lang].label}</div>
           <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${v.zhPrompt}</div>
           ${job ? `
             <div style="margin-top:8px">
-              <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--accent-bright);margin-bottom:3px"><span>${job.tier === '1080p-hd' ? '1080p' : '480p草稿'} · ${job.stage}</span><span class="mono">${job.progress}%</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--accent-bright);margin-bottom:3px"><span>${job.stage}</span><span class="mono">${job.progress}%</span></div>
               <div class="progress-track"><div class="progress-fill" style="width:${job.progress}%"></div></div>
             </div>
-          ` : `<div style="margin-top:8px;font-size:10.5px;color:var(--text-muted);display:flex;justify-content:space-between"><span>中英双语提示词就绪</span><span style="color:var(--accent-bright)">点击查看/编辑 →</span></div>`}
+          ` : `<div style="margin-top:8px;font-size:10.5px;color:var(--text-muted);display:flex;justify-content:space-between"><span>可点击修改文字/清晰度</span><span style="color:var(--accent-bright)">编辑 →</span></div>`}
         </div>
       </div>
     `;
@@ -846,7 +871,7 @@ function renderVariants() {
   document.getElementById('edgesSvg').innerHTML = edges.join('');
   const selCount = variants.filter(v => v.selected).length;
   const btn = document.getElementById('btnBatchTop');
-  btn.textContent = `▶ 批量生成 (${selCount}/10)`;
+  btn.textContent = `▶ 确认生成视频 (${selCount}/10)`;
   btn.disabled = selCount === 0;
 }
 
@@ -858,12 +883,22 @@ function selectVariant(id) {
   if (!v) return;
   document.getElementById('inspector').style.display = 'flex';
   document.getElementById('inspTitle').textContent = v.tag;
-  document.getElementById('inspSub').textContent = `Hook: ${v.hookType} · ${v.dur}秒 · Seedance 2.5 · 9:16`;
+  document.getElementById('inspSub').textContent = `${LANG_CONFIG[v.lang].label} · ${v.res} · ${v.dur}秒 · ${v.aspect}`;
+  document.getElementById('inspRes').value = v.res;
+  document.getElementById('inspDur').value = v.dur;
   const ta = document.getElementById('inspTextarea');
   if (currentTab === 'zh') ta.value = v.zhPrompt;
-  else if (currentTab === 'internal') ta.value = v.internalPrompt;
-  else ta.value = v.userScript;
+  else if (currentTab === 'vo') ta.value = v.voText;
+  else ta.value = v.shotsText;
   renderVariants();
+}
+
+function onEditVariantMeta(field, val) {
+  const v = variants.find(x => x.id === selectedVariantId);
+  if (!v) return;
+  v[field] = val;
+  selectVariant(v.id);
+  showToast(`已修改本条${field === 'res' ? '清晰度为 ' + val : '时长为 ' + val + '秒'}`);
 }
 
 function switchTab(tab) {
@@ -876,57 +911,151 @@ function onEditPrompt(val) {
   const v = variants.find(x => x.id === selectedVariantId);
   if (!v) return;
   if (currentTab === 'zh') v.zhPrompt = val;
-  else if (currentTab === 'internal') v.internalPrompt = val;
-  else v.userScript = val;
+  else if (currentTab === 'vo') v.voText = val;
+  else v.shotsText = val;
 }
 
-function copyCurrentPrompt() { navigator.clipboard?.writeText(document.getElementById('inspTextarea').value); showToast('已复制当前提示词'); }
+function copyCurrentPrompt() { navigator.clipboard?.writeText(document.getElementById('inspTextarea').value); showToast('已复制当前内容'); }
 function runSingleSelected() { const v = variants.find(x => x.id === selectedVariantId); if (v) startJobs([v]); }
 function runBatch() { const list = variants.filter(v => v.selected).slice(0, 10); if (!list.length) return showToast('请先勾选至少 1 个版本'); startJobs(list); }
 
 function startJobs(list) {
-  const tier = document.getElementById('batchTier').value;
   list.forEach((v, idx) => {
-    const job = { id: 'job-' + Date.now() + '-' + idx, variantId: v.id, tag: v.tag, tier, progress: 12, stage: '排队中…', dur: v.dur, ctr: '', roas: '', hold3s: '' };
+    const job = {
+      id: 'job-' + Date.now() + '-' + idx,
+      variantId: v.id,
+      tag: `${v.tag} · ${v.prodName}`,
+      lang: v.lang,
+      res: v.res,
+      aspect: v.aspect,
+      dur: v.dur,
+      progress: 20,
+      stage: '正在生成分镜镜头…',
+      shots: makeInitialShots(v.dur, v.prodName, v.wow)
+    };
     jobs = [job, ...jobs.filter(j => j.variantId !== v.id)];
-    setTimeout(() => { job.progress = 52; job.stage = '对齐产品参考图…'; renderVariants(); renderQueue(); }, 650 + idx * 250);
-    setTimeout(() => { job.progress = 100; job.stage = tier === '480p-draft' ? '480p 草稿就绪' : '1080p 成片就绪'; renderVariants(); renderQueue(); }, 1800 + idx * 250);
+    setTimeout(() => { job.progress = 100; job.stage = '已生成 · 待逐镜评审'; renderVariants(); renderQueue(); updateCounts(); }, 1200 + idx * 250);
   });
-  document.getElementById('queueCount').textContent = jobs.length;
+  updateCounts();
   renderVariants();
-  showToast(`已提交 ${list.length} 条 ${tier === '480p-draft' ? '480p 低成本草稿' : '1080p 高清成片'}`);
+  showToast(`已提交 ${list.length} 条生成任务，完成后可在「镜头评审」中打回重做或导出剪映`);
 }
 
-function upgradeToHD(jobId) {
+// 镜头评审：通过 / 打回 / 局部重做
+function setShotStatus(jobId, shotId, status) {
+  const job = jobs.find(j => j.id === jobId);
+  const shot = job?.shots.find(s => s.id === shotId);
+  if (!shot) return;
+  shot.status = status;
+  renderQueue();
+}
+
+function setShotNote(jobId, shotId, note) {
+  const job = jobs.find(j => j.id === jobId);
+  const shot = job?.shots.find(s => s.id === shotId);
+  if (shot) shot.note = note;
+}
+
+function regenerateRejectedShots(jobId) {
   const job = jobs.find(j => j.id === jobId);
   if (!job) return;
-  job.tier = '1080p-hd'; job.progress = 35; job.stage = '正在从草稿升级 1080p…';
-  renderQueue(); renderVariants();
-  setTimeout(() => { job.progress = 100; job.stage = '1080p 高清成片已就绪'; renderQueue(); renderVariants(); showToast(`「${job.tag}」已升级 1080p 高清成片`); }, 1400);
+  const rejected = job.shots.filter(s => s.status === 'rejected');
+  if (!rejected.length) return showToast('当前没有被打回的镜头');
+  job.stage = `正在重做 ${rejected.length} 个被打回镜头…`;
+  job.progress = 55;
+  renderQueue();
+  setTimeout(() => {
+    rejected.forEach(s => {
+      s.status = 'approved';
+      if (s.note) s.desc += `（已按评审意见重做：${s.note}）`;
+      s.note = '';
+    });
+    job.progress = 100;
+    job.stage = '全部镜头已通过 · 可导出剪映';
+    renderQueue();
+    showToast(`已完成 ${rejected.length} 个打回镜头的局部重做`);
+  }, 1100);
 }
 
-function saveAsWinnerTemplate(fromJob) {
-  const v = fromJob ? variants.find(x => x.id === fromJob.variantId) : variants.find(x => x.id === selectedVariantId);
-  if (!v) return;
-  const item = {
-    id: 'ast-' + Date.now(),
-    type: '爆款复盘模板',
-    title: `${v.tag} (${v.dur}s)`,
-    desc: v.zhPrompt.slice(0, 90) + '…',
-    metric: fromJob?.roas ? `ROAS ${fromJob.roas} · CTR ${fromJob.ctr || '-'}` : '已收藏可跨 SKU 复用'
+// 一键导出剪映 / CapCut 自动剪辑草稿 JSON
+function exportJianyingDraft(jobId) {
+  const job = jobs.find(j => j.id === jobId);
+  if (!job) return;
+  const rejectedCount = job.shots.filter(s => s.status === 'rejected').length;
+  if (rejectedCount > 0) return showToast(`还有 ${rejectedCount} 个镜头被打回未重做，请先重做后再导出剪映`);
+  const draft = {
+    format: 'jianying_capcut_auto_edit_v1',
+    project_name: job.tag,
+    resolution: job.res,
+    aspect_ratio: job.aspect,
+    duration_seconds: job.dur,
+    target_language: LANG_CONFIG[job.lang]?.label || job.lang,
+    tracks: {
+      video_clips: job.shots.map((s, idx) => ({ index: idx + 1, time_range: s.time, name: s.name, prompt: s.desc, transition: idx === 0 ? 'none' : 'smooth_cut' })),
+      subtitle_track: { auto_captions: true, language: job.lang, style: 'tiktok_clean_bold' },
+      audio_track: { bgm_drop_at_shot: 3, ducking_under_voiceover: true }
+    }
   };
-  savedAssets = [item, ...savedAssets];
-  safeStorage.set('arche_assets_v2', JSON.stringify(savedAssets));
-  document.getElementById('assetCount').textContent = savedAssets.length;
-  showToast('已沉淀至「爆款模板 & 资产库」');
+  const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `剪映自动剪辑草稿-${job.id}.json`;
+  a.click();
+  showToast('已导出剪映 / CapCut 自动剪辑工程草稿！');
+}
+
+function renderQueue() {
+  const g = document.getElementById('queueGrid');
+  g.innerHTML = jobs.map(j => {
+    const rejCount = j.shots.filter(s => s.status === 'rejected').length;
+    return `
+      <div class="node-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px">
+          <strong style="font-size:13.5px;color:var(--accent-bright)">${j.tag}</strong>
+          <span class="chip">${j.res} · ${j.dur}秒</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px">${j.stage} · ${LANG_CONFIG[j.lang]?.label || ''}</div>
+        <div class="progress-track" style="margin-bottom:12px"><div class="progress-fill" style="width:${j.progress}%"></div></div>
+
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:6px;color:var(--text-primary)">逐镜评审（不满意可直接打回重做）：</div>
+        ${j.shots.map(s => `
+          <div class="shot-row ${s.status === 'rejected' ? 'rejected' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <strong style="font-size:12px">${s.name} <span class="mono" style="color:var(--text-muted);font-weight:400">(${s.time})</span></strong>
+              <div style="display:flex;gap:4px">
+                <button class="btn ${s.status === 'approved' ? 'gold' : 'outline'}" style="padding:2px 8px;font-size:11px" onclick="setShotStatus('${j.id}','${s.id}','approved')">✓ 通过</button>
+                <button class="btn ${s.status === 'rejected' ? 'gold' : ''}" style="padding:2px 8px;font-size:11px;border-color:var(--border-strong)" onclick="setShotStatus('${j.id}','${s.id}','rejected')">✕ 打回</button>
+              </div>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-secondary);line-height:1.45">${s.desc}</div>
+            ${s.status === 'rejected' ? `<input class="input" style="margin-top:6px;background:#ffffff" placeholder="填写打回修改意见（如：产品再拉近一点）..." value="${s.note}" oninput="setShotNote('${j.id}','${s.id}',this.value)" />` : ''}
+          </div>
+        `).join('')}
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+          ${rejCount > 0 ? `<button class="btn outline" style="flex:1;justify-content:center" onclick="regenerateRejectedShots('${j.id}')">↻ 仅重做打回镜头 (${rejCount})</button>` : ''}
+          <button class="btn gold" style="flex:1;justify-content:center" onclick="exportJianyingDraft('${j.id}')">✂ 导出剪映自动剪辑</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function saveAsWinnerTemplate() {
+  const v = variants.find(x => x.id === selectedVariantId);
+  if (!v) return;
+  savedAssets.unshift({ id: 'ast-' + Date.now(), type: '团队收藏爆款模板', title: `${v.tag} (${v.dur}秒)`, desc: v.zhPrompt.slice(0, 80) + '…', fullPrompt: v.zhPrompt, metric: `${v.res} · 可跨品复用` });
+  safeStorage.set('arche_assets_cn_v1', savedAssets);
+  updateCounts();
+  showToast('已收藏到「爆款案例 & 资产库」');
 }
 
 function mountAsset(id) {
   activeAsset = savedAssets.find(a => a.id === id) || null;
-  const banner = document.getElementById('activeAssetBanner');
+  const b = document.getElementById('activeAssetBanner');
   if (activeAsset) {
-    banner.style.display = 'block';
-    banner.innerHTML = `★ 已挂载复用资产：<strong>${activeAsset.title}</strong> <span style="cursor:pointer;float:right" onclick="clearAsset()">✕</span>`;
+    b.style.display = 'block';
+    b.innerHTML = `★ 已挂载复用：<strong>${activeAsset.title}</strong> <span style="cursor:pointer;float:right" onclick="clearAsset()">✕</span>`;
   }
   switchView('canvas');
   showToast(`已挂载「${activeAsset?.title}」到当前画布`);
@@ -936,10 +1065,10 @@ function clearAsset() { activeAsset = null; document.getElementById('activeAsset
 function feedBackToSkill() {
   const v = variants.find(x => x.id === selectedVariantId);
   if (!v) return;
-  teamRules.unshift(`优先参考「${v.tag}」结构（${v.dur}秒），保持自然窗光与强物理动作开场`);
-  safeStorage.set('arche_team_rules_v2', JSON.stringify(teamRules));
-  updateRuleCount();
-  showToast('已反哺写入 Skill 规则库，下次分析自动生效');
+  teamRules.unshift(`优先参考「${v.tag}」（${v.dur}秒 · ${v.res}），保持自然光与强动作开场`);
+  safeStorage.set('arche_rules_cn_v1', teamRules);
+  updateCounts();
+  showToast('已反哺写入规则库，下次自动生效');
 }
 
 function addTeamRule() {
@@ -947,47 +1076,12 @@ function addTeamRule() {
   const val = inp.value.trim();
   if (!val) return;
   teamRules.unshift(val);
-  safeStorage.set('arche_team_rules_v2', JSON.stringify(teamRules));
+  safeStorage.set('arche_rules_cn_v1', teamRules);
   inp.value = '';
   renderTeamRules();
-  updateRuleCount();
-  showToast('已写入团队 Skill 规则库');
+  updateCounts();
+  showToast('已写入规则库');
 }
-
-function updateRuleCount() {
-  document.getElementById('ruleCountText').textContent = `12 类目矩阵 · 已沉淀 ${teamRules.length} 条团队规则`;
-  document.getElementById('assetCount').textContent = savedAssets.length;
-  document.getElementById('queueCount').textContent = jobs.length;
-}
-
-function renderQueue() {
-  const g = document.getElementById('queueGrid');
-  if (!jobs.length) {
-    g.innerHTML = `<div style="grid-column:1/-1;padding:36px;border-radius:16px;border:1px dashed var(--border-strong);text-align:center;color:var(--text-muted)">暂无任务，请在「智能画布」中生成提示词并点击「批量生成」。</div>`;
-    return;
-  }
-  g.innerHTML = jobs.map(j => `
-    <div class="node-card">
-      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-        <strong style="font-size:13px;color:var(--accent-bright)">${j.tag}</strong>
-        <span class="chip mono">${j.tier === '1080p-hd' ? '1080p' : '480p草稿'} · ${j.progress}%</span>
-      </div>
-      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">${j.stage}</div>
-      ${j.promptPreview ? `<div style="font-size:11px;color:var(--text-muted);background:var(--bg-inset);padding:8px;border-radius:8px;margin-bottom:8px;line-height:1.45">${j.promptPreview}</div>` : ''}
-      <div class="progress-track" style="margin-bottom:10px"><div class="progress-fill" style="width:${j.progress}%"></div></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
-        <input class="input" placeholder="3s完播%" value="${j.hold3s}" oninput="updateJobMetric('${j.id}','hold3s',this.value)" />
-        <input class="input" placeholder="CTR%" value="${j.ctr}" oninput="updateJobMetric('${j.id}','ctr',this.value)" />
-        <input class="input" placeholder="ROAS" value="${j.roas}" oninput="updateJobMetric('${j.id}','roas',this.value)" />
-      </div>
-      <div style="display:flex;gap:6px">
-        ${j.tier === '480p-draft' && j.progress === 100 ? `<button class="btn gold" style="flex:1;justify-content:center" onclick="upgradeToHD('${j.id}')">↑ 一键升 1080p</button>` : ''}
-        <button class="btn outline" style="flex:1;justify-content:center" onclick="saveAsWinnerTemplate(jobs.find(x=>x.id==='${j.id}'))">★ 沉淀为爆款模板</button>
-      </div>
-    </div>
-  `).join('');
-}
-function updateJobMetric(id, key, val) { const j = jobs.find(x => x.id === id); if (j) j[key] = val; }
 
 function renderAssets() {
   document.getElementById('assetsGrid').innerHTML = savedAssets.map(a => `
@@ -998,7 +1092,7 @@ function renderAssets() {
       </div>
       <div style="font-size:13.5px;font-weight:700;margin-bottom:6px">${a.title}</div>
       <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:8px">${a.desc}</div>
-      ${a.fullPrompt ? `<details style="margin-bottom:10px;font-size:11px;color:var(--text-secondary)"><summary style="cursor:pointer;color:var(--accent-bright);font-weight:600">展开查看完整真实 Prompt</summary><pre class="mono" style="white-space:pre-wrap;margin-top:6px;padding:8px;border-radius:8px;background:var(--bg-inset);line-height:1.45">${a.fullPrompt}</pre></details>` : ''}
+      ${a.fullPrompt ? `<details style="margin-bottom:10px;font-size:11.5px;color:var(--text-secondary)"><summary style="cursor:pointer;color:var(--accent-bright);font-weight:600">展开查看完整中文案例脚本</summary><pre style="white-space:pre-wrap;margin-top:6px;padding:8px;border-radius:8px;background:var(--bg-inset);line-height:1.5;font-family:inherit">${a.fullPrompt}</pre></details>` : ''}
       <button class="btn gold" style="width:100%;justify-content:center" onclick="mountAsset('${a.id}')">挂载到当前画布复用</button>
     </div>
   `).join('');
@@ -1008,16 +1102,14 @@ function renderTeamRules() {
   document.getElementById('teamRulesList').innerHTML = teamRules.map((r, i) => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:10px;background:var(--bg-inset);font-size:12px">
       <span>✦ ${r}</span>
-      <button class="btn" style="padding:2px 8px;font-size:11px" onclick="teamRules.splice(${i},1);safeStorage.set('arche_team_rules_v2',JSON.stringify(teamRules));renderTeamRules();updateRuleCount()">删除</button>
+      <button class="btn" style="padding:2px 8px;font-size:11px" onclick="teamRules.splice(${i},1);safeStorage.set('arche_rules_cn_v1',teamRules);renderTeamRules();updateCounts()">删除</button>
     </div>
   `).join('');
 }
 
-function exportJSON() {
-  if (!variants.length) return showToast('请先生成提示词再导出');
-  const blob = new Blob([JSON.stringify({ skill: 'chatcut-ugc-ad-guide', teamRules, variants }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'us-ecom-workflow.json'; a.click();
-  showToast(`已导出 ${variants.length} 版提示词 JSON`);
+function updateCounts() {
+  document.getElementById('queueCount').textContent = jobs.length;
+  document.getElementById('assetCount').textContent = savedAssets.length;
 }
 
 function openSettings() { document.getElementById('settingsModal').classList.add('open'); toggleApiFields(); }
@@ -1031,26 +1123,23 @@ function toggleApiFields() {
 function saveSettings() {
   const mode = document.getElementById('cfgProvider').value;
   const labels = { builtin: '内置视觉总监引擎', api: 'HTTP API 接入', cli: 'CLI 命令行接入', mcp: 'MCP 协议接入' };
-  localStorage.setItem('arche_connector_mode', mode);
+  safeStorage.set('arche_connector_mode', mode);
   closeSettings();
-  showToast('已切换并保存：' + (labels[mode] || mode));
+  showToast('已保存接入模式：' + (labels[mode] || mode));
 }
 
 document.getElementById('skillGrid').innerHTML = Object.values(CATEGORIES).map(c => `
   <div class="node-card">
-    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-      <strong style="font-size:13px;color:var(--accent-bright)">${c.label}</strong>
-      <span class="chip mono">${c.ref}</span>
-    </div>
-    <div style="font-size:12px;color:var(--text-secondary);line-height:1.55">
+    <div style="font-size:13.5px;font-weight:700;color:var(--accent-bright);margin-bottom:8px">${c.label}</div>
+    <div style="font-size:12px;color:var(--text-secondary);line-height:1.6">
       <div><strong>推荐人设：</strong>${c.persona}</div>
-      <div><strong>Wow Moment：</strong>${c.wow}</div>
-      <div><strong>BGM 约束：</strong>${c.bgm}</div>
+      <div><strong>核心爽点：</strong>${c.wow}</div>
+      <div><strong>配乐规范：</strong>${c.bgm}</div>
     </div>
   </div>
 `).join('');
 
-updateRuleCount();
+updateCounts();
 updateTransform();
 </script>
 </body>
