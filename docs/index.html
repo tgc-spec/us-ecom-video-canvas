@@ -1086,30 +1086,20 @@ function toggleSidebar() {
 
 function renderVariants() {
   const layer = document.getElementById('variantsLayer');
-  const anyHasVideo = variants.some(v => {
-    const j = jobs.find(x => x.variantId === v.id);
-    return j && j.progress === 100;
-  });
-  const rowStep = anyHasVideo ? 345 : 195;
+  const rowStep = 195;
   const colStep = 330;
 
-  layer.innerHTML = variants.map((v, i) => {
+  const promptHtml = variants.map((v, i) => {
     const col = Math.floor(i / 3), row = i % 3;
     const job = jobs.find(j => j.variantId === v.id);
-    const hasVideo = job && job.progress === 100;
     if (!nodePositions[v.id]) {
-      nodePositions[v.id] = { x: 800 + col * colStep, y: 24 + row * rowStep, w: 288, h: 160, moved: false };
+      nodePositions[v.id] = { x: 800 + col * colStep, y: 24 + row * rowStep, w: 288, h: 150, moved: false };
       if (!edges.some(ed => ed.to === v.id)) {
         edges.push({ id: 'e-auto-' + v.id, from: 'analyzer', to: v.id, dx: 0, dy: 0 });
       }
-    } else if (!nodePositions[v.id].moved) {
-      // 未手动拖拽过的节点，在视频出片变高时自动拉大间距，绝不堆叠
-      nodePositions[v.id].x = 800 + col * colStep;
-      nodePositions[v.id].y = 24 + row * rowStep;
     }
     const pos = nodePositions[v.id];
     const isSel = v.id === selectedVariantId;
-    const vidSrc = job?.videoUrl || (i % 2 === 0 ? DEFAULT_ASSETS[0].videoUrl : DEFAULT_ASSETS[1].videoUrl);
     return `
       <div id="node-${v.id}" class="node ${isSel ? 'selected' : ''}" style="left:${pos.x}px;top:${pos.y}px;width:288px" onclick="selectVariant('${v.id}', false)" ondblclick="selectVariant('${v.id}', true)">
         <div class="node-head" onmousedown="startNodeDrag(event, '${v.id}')">
@@ -1126,35 +1116,76 @@ function renderVariants() {
           <div class="port left" data-port-in="${v.id}" title="连线接入点"></div>
           <div class="port right" title="拖拽圆点连线" onmousedown="startEdgeDrag(event, '${v.id}')"></div>
           <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${v.zhPrompt}</div>
-          ${hasVideo ? `
-            <div style="margin-top:8px;border-radius:10px;overflow:hidden;background:#141820;border:1px solid var(--border-subtle)" onclick="event.stopPropagation()">
-              <video controls playsinline style="width:100%;max-height:146px;display:block;background:#141820" src="${vidSrc}"></video>
-            </div>
-            <div style="display:flex;gap:6px;margin-top:8px" onclick="event.stopPropagation()">
-              <button class="btn outline" style="flex:1;justify-content:center;padding:4px 8px;font-size:11px" onclick="switchView('queue')">逐镜评审</button>
-              <button class="btn gold" style="flex:1;justify-content:center;padding:4px 8px;font-size:11px" onclick="exportJianyingDraft('${job.id}')">✂ 剪映草稿</button>
-            </div>
-          ` : job ? `
+          ${job && job.progress < 100 ? `
             <div style="margin-top:8px">
               <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--accent-bright);margin-bottom:3px"><span>${job.stage}</span><span class="mono">${job.progress}%</span></div>
               <div class="progress-track"><div class="progress-fill" style="width:${job.progress}%"></div></div>
             </div>
           ` : `
             <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text-muted)">
-              <span>${v.hookType}</span>
+              <span>${job && job.progress === 100 ? '✓ 已生成独立视频框' : v.hookType}</span>
               <button class="btn outline" style="padding:2px 10px;font-size:11px" onclick="event.stopPropagation();selectVariant('${v.id}', true)">编辑</button>
             </div>
           `}
         </div>
       </div>
     `;
-  }).join('');
+  });
 
+  // 为每条已完成的视频渲染独立的视频输出节点框（可自由拖拽、点对点连线）
+  const videoHtml = variants.map((v, i) => {
+    const job = jobs.find(j => j.variantId === v.id && j.progress === 100);
+    if (!job) return '';
+    const vidNodeId = 'vid-' + v.id;
+    const pPos = nodePositions[v.id] || { x: 800, y: 24 + i * 195 };
+    if (!nodePositions[vidNodeId]) {
+      const col = Math.floor(i / 3), row = i % 3;
+      nodePositions[vidNodeId] = { x: Math.max(pPos.x + 350, 1480 + col * 320), y: 24 + row * 290, w: 280, h: 240, moved: false };
+      if (!edges.some(ed => ed.from === v.id && ed.to === vidNodeId)) {
+        edges.push({ id: 'e-vid-' + v.id, from: v.id, to: vidNodeId, dx: 0, dy: 0 });
+      }
+    }
+    const vPos = nodePositions[vidNodeId];
+    const vidSrc = job.videoUrl || (i % 2 === 0 ? DEFAULT_ASSETS[0].videoUrl : DEFAULT_ASSETS[1].videoUrl);
+    return `
+      <div id="node-${vidNodeId}" class="node" style="left:${vPos.x}px;top:${vPos.y}px;width:280px">
+        <div class="node-head" onmousedown="startNodeDrag(event, '${vidNodeId}')">
+          <span>⋮⋮ ▶ 成片 · ${v.tag}</span>
+          <span style="display:inline-flex;align-items:center">
+            <span class="chip">${job.res} · ${job.dur}秒</span>
+            <button class="node-del" title="移除视频框" onclick="event.stopPropagation();deleteVideoNode('${v.id}')">×</button>
+          </span>
+        </div>
+        <div class="node-card" style="padding:10px">
+          <div class="port left" data-port-in="${vidNodeId}" title="连线接入点"></div>
+          <div style="border-radius:10px;overflow:hidden;background:#141820;border:1px solid var(--border-subtle)" onclick="event.stopPropagation()">
+            <video controls playsinline style="width:100%;max-height:156px;display:block;background:#141820" src="${vidSrc}"></video>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px" onclick="event.stopPropagation()">
+            <button class="btn outline" style="flex:1;justify-content:center;padding:4px 8px;font-size:11px" onclick="switchView('queue')">逐镜评审</button>
+            <button class="btn gold" style="flex:1;justify-content:center;padding:4px 8px;font-size:11px" onclick="exportJianyingDraft('${job.id}')">✂ 剪映草稿</button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  layer.innerHTML = promptHtml.join('') + videoHtml.join('');
   renderEdges();
   const selCount = variants.filter(v => v.selected).length;
   const btn = document.getElementById('btnBatchTop');
   btn.textContent = `▶ 确认生成视频 (${selCount}/10)`;
   btn.disabled = selCount === 0;
+}
+
+function deleteVideoNode(variantId) {
+  const vidNodeId = 'vid-' + variantId;
+  jobs = jobs.filter(j => j.variantId !== variantId);
+  edges = edges.filter(e => e.to !== vidNodeId && e.from !== vidNodeId);
+  delete nodePositions[vidNodeId];
+  renderVariants();
+  updateCounts();
+  showToast('已移除该视频节点');
 }
 
 function toggleVar(id, checked) { const v = variants.find(x => x.id === id); if (v) v.selected = checked; renderVariants(); }
