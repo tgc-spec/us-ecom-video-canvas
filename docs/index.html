@@ -621,11 +621,29 @@ const INITIAL_REAL_JOBS = [
   }
 ];
 
+const safeStorage = {
+  get(key, fallback) {
+    try {
+      const v = window.localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  set(key, val) {
+    try {
+      window.localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
+    } catch {
+      // ignore in sandboxed iframe
+    }
+  }
+};
+
 let images = [];
 let variants = [];
 let jobs = [...INITIAL_REAL_JOBS];
-let savedAssets = JSON.parse(localStorage.getItem('arche_assets_v3') || 'null') || DEFAULT_ASSETS;
-let teamRules = JSON.parse(localStorage.getItem('arche_team_rules_v2') || '["避免出现大面积品牌 Logo 触发审核拦截", "禁止使用假大空竖大拇指收尾动作"]');
+let savedAssets = safeStorage.get('arche_assets_v3', null) || DEFAULT_ASSETS;
+let teamRules = safeStorage.get('arche_team_rules_v2', ['避免出现大面积品牌 Logo 触发审核拦截', '禁止使用假大空竖大拇指收尾动作']);
 let activeAsset = null;
 let selectedVariantId = null;
 let currentTab = 'zh';
@@ -898,7 +916,7 @@ function saveAsWinnerTemplate(fromJob) {
     metric: fromJob?.roas ? `ROAS ${fromJob.roas} · CTR ${fromJob.ctr || '-'}` : '已收藏可跨 SKU 复用'
   };
   savedAssets = [item, ...savedAssets];
-  localStorage.setItem('arche_assets_v2', JSON.stringify(savedAssets));
+  safeStorage.set('arche_assets_v2', JSON.stringify(savedAssets));
   document.getElementById('assetCount').textContent = savedAssets.length;
   showToast('已沉淀至「爆款模板 & 资产库」');
 }
@@ -919,7 +937,7 @@ function feedBackToSkill() {
   const v = variants.find(x => x.id === selectedVariantId);
   if (!v) return;
   teamRules.unshift(`优先参考「${v.tag}」结构（${v.dur}秒），保持自然窗光与强物理动作开场`);
-  localStorage.setItem('arche_team_rules_v2', JSON.stringify(teamRules));
+  safeStorage.set('arche_team_rules_v2', JSON.stringify(teamRules));
   updateRuleCount();
   showToast('已反哺写入 Skill 规则库，下次分析自动生效');
 }
@@ -929,7 +947,7 @@ function addTeamRule() {
   const val = inp.value.trim();
   if (!val) return;
   teamRules.unshift(val);
-  localStorage.setItem('arche_team_rules_v2', JSON.stringify(teamRules));
+  safeStorage.set('arche_team_rules_v2', JSON.stringify(teamRules));
   inp.value = '';
   renderTeamRules();
   updateRuleCount();
@@ -990,7 +1008,7 @@ function renderTeamRules() {
   document.getElementById('teamRulesList').innerHTML = teamRules.map((r, i) => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:10px;background:var(--bg-inset);font-size:12px">
       <span>✦ ${r}</span>
-      <button class="btn" style="padding:2px 8px;font-size:11px" onclick="teamRules.splice(${i},1);localStorage.setItem('arche_team_rules_v2',JSON.stringify(teamRules));renderTeamRules();updateRuleCount()">删除</button>
+      <button class="btn" style="padding:2px 8px;font-size:11px" onclick="teamRules.splice(${i},1);safeStorage.set('arche_team_rules_v2',JSON.stringify(teamRules));renderTeamRules();updateRuleCount()">删除</button>
     </div>
   `).join('');
 }
