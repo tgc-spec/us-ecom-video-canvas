@@ -558,15 +558,73 @@ const BLUEPRINTS = [
 ];
 
 const DEFAULT_ASSETS = [
-  { id: 'ast-1', type: '高转化人设', title: '美区 28岁极简居家博主 (Female)', desc: 'Natural daylight, cozy beige knitwear, calm authentic friend-to-friend tone', metric: '历史平均 3s完播 46%' },
-  { id: 'ast-2', type: '固定场景资产', title: '美式岛台自然晨光 (Kitchen Island)', desc: 'Bright white quartz counter, morning window key light, subtle coffee mug props', metric: '厨电类目 ROAS 3.8x' },
-  { id: 'ast-3', type: '固定场景资产', title: '极客桌面磁吸实拍 (Desk Setup)', desc: 'Matte dark walnut desk, side monitor glow, overhead 45° handheld phone POV', metric: '数码类目 CTR 4.2%' }
+  {
+    id: 'ast-real-1',
+    type: 'GitHub 真实爆款案例 · kitchen.md',
+    title: 'Aeitto Nugget Ice Maker · 5段身份钩子 (15s)',
+    desc: '前7秒纯冰块摇晃 ASMR（零BGM）→ 浓缩咖啡+牛奶倒入冰杯拉花时 BGM 炸场 → 结尾咬碎冰块 ASMR 收尾。',
+    fullPrompt: `Voiceover: "If you're obsessed with the 'good ice,' you need this nugget ice maker in your kitchen. It makes that crunchy, chewable pebble ice in just five minutes! It produces fifty-five pounds a day, has a self-cleaning mode, and it's a total game changer for iced coffee lovers. Grab this deal at the link in my bio before it's gone!"\n(0-3s) [HOOK — ASMR Ice Shake] Standing at a bright kitchen island, holding a jumbo clear glass overflowing with glistening nugget ice. Shake the glass hard at camera — loud, crisp ice-rattling sound.\n(3-7s) [SPEED DEMO] Pull open the ice drawer — pebble ice piled up like a mountain. Close-up: ice nuggets rapidly dropping with a "plop-plop-plop" rhythm.\n(7-11s) [FEATURE + COFFEE PAYOFF] Press "Self-Cleaning" button. Pour espresso and milk over ice — marble swirl patterns bloom instantly. BGM drops here.\n(11-15s) [CTA — Satisfying Bite] Take a big sip, deliberately bite an ice nugget — audible crunch.`,
+    metric: '3s完播 51% · ROAS 4.3x'
+  },
+  {
+    id: 'ast-real-2',
+    type: 'GitHub 真实爆款案例 · electronics.md',
+    title: 'JBL Charge 6 · 纯 ASMR 无口播质检流 (15s)',
+    desc: '零口播纯声画节奏：编织网罩刮擦 ASMR → 低音振膜倒水炸水花 → 整杯水泼溅防水测试 → 户外逆光英雄镜头。',
+    fullPrompt: `(No voiceover — music + sound effects only.)\n(0-2s) [LOGO REVEAL] Extreme close-up of speaker face, rapid zoom-out + BGM heavy downbeat.\n(2-4s) [TEXTURE ASMR] Fingernail scrapes across braided mesh grille — rough tactile ASMR.\n(4-6s) [BASS WATER TEST] Pour water on passive radiator; heavy bass makes water droplets explode and dance.\n(6-8s) [WATERPROOF TEST] Dump entire cup of water onto speaker in slow-motion; keeps playing.\n(8-12s) [STRAP SPIN + PLAY BUTTON] Spin speaker by strap loop, thumb clicks raised play button.\n(12-15s) [HERO SHOT] Speaker on outdoor grass/rocks in golden sunlight.`,
+    metric: 'CTR 4.8% · 完播率 39%'
+  },
+  {
+    id: 'ast-1',
+    type: '可复用高转化人设',
+    title: '美区 28岁极简居家博主 (Female)',
+    desc: 'Natural daylight, cozy beige knitwear, calm authentic friend-to-friend tone',
+    fullPrompt: 'Subject: American female, 25-30s, cozy beige knitwear, bright natural window light, authentic friend-to-friend recommendation tone.',
+    metric: '历史平均 3s完播 46%'
+  },
+  {
+    id: 'ast-2',
+    type: '固定场景资产',
+    title: '美式岛台自然晨光 (Kitchen Island)',
+    desc: 'Bright white quartz counter, morning window key light, subtle coffee mug props',
+    fullPrompt: 'Setting: Bright white quartz kitchen island, morning window 45-degree key light, stainless steel appliances softly out of focus.',
+    metric: '厨电类目 ROAS 3.8x'
+  }
+];
+
+const INITIAL_REAL_JOBS = [
+  {
+    id: 'job-real-1',
+    variantId: 'real-aeitto',
+    tag: '真实案例 · Aeitto 制冰机 (kitchen.md)',
+    tier: '480p-draft',
+    progress: 100,
+    stage: '480p 草稿已就绪 · 可一键升 1080p',
+    dur: 15,
+    hold3s: '51%',
+    ctr: '4.1%',
+    roas: '4.3x',
+    promptPreview: '前7秒纯冰块 ASMR 摇晃 → 咖啡倒冰拉花 BGM 炸场 → 咬碎冰块收尾（来源：chatcut-ugc-ad-guide/references/kitchen.md）'
+  },
+  {
+    id: 'job-real-2',
+    variantId: 'real-jbl',
+    tag: '真实案例 · JBL Charge 6 (electronics.md)',
+    tier: '1080p-hd',
+    progress: 100,
+    stage: '1080p 高清成片已就绪',
+    dur: 15,
+    hold3s: '48%',
+    ctr: '4.8%',
+    roas: '3.9x',
+    promptPreview: '无口播纯 ASMR：编织网罩刮擦 → 低音振膜炸水花 → 整杯水防水测试（来源：chatcut-ugc-ad-guide/references/electronics.md）'
+  }
 ];
 
 let images = [];
 let variants = [];
-let jobs = [];
-let savedAssets = JSON.parse(localStorage.getItem('arche_assets_v2') || 'null') || DEFAULT_ASSETS;
+let jobs = [...INITIAL_REAL_JOBS];
+let savedAssets = JSON.parse(localStorage.getItem('arche_assets_v3') || 'null') || DEFAULT_ASSETS;
 let teamRules = JSON.parse(localStorage.getItem('arche_team_rules_v2') || '["避免出现大面积品牌 Logo 触发审核拦截", "禁止使用假大空竖大拇指收尾动作"]');
 let activeAsset = null;
 let selectedVariantId = null;
@@ -881,6 +939,7 @@ function addTeamRule() {
 function updateRuleCount() {
   document.getElementById('ruleCountText').textContent = `12 类目矩阵 · 已沉淀 ${teamRules.length} 条团队规则`;
   document.getElementById('assetCount').textContent = savedAssets.length;
+  document.getElementById('queueCount').textContent = jobs.length;
 }
 
 function renderQueue() {
@@ -895,7 +954,8 @@ function renderQueue() {
         <strong style="font-size:13px;color:var(--accent-bright)">${j.tag}</strong>
         <span class="chip mono">${j.tier === '1080p-hd' ? '1080p' : '480p草稿'} · ${j.progress}%</span>
       </div>
-      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px">${j.stage}</div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">${j.stage}</div>
+      ${j.promptPreview ? `<div style="font-size:11px;color:var(--text-muted);background:var(--bg-inset);padding:8px;border-radius:8px;margin-bottom:8px;line-height:1.45">${j.promptPreview}</div>` : ''}
       <div class="progress-track" style="margin-bottom:10px"><div class="progress-fill" style="width:${j.progress}%"></div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
         <input class="input" placeholder="3s完播%" value="${j.hold3s}" oninput="updateJobMetric('${j.id}','hold3s',this.value)" />
@@ -914,12 +974,13 @@ function updateJobMetric(id, key, val) { const j = jobs.find(x => x.id === id); 
 function renderAssets() {
   document.getElementById('assetsGrid').innerHTML = savedAssets.map(a => `
     <div class="node-card">
-      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;gap:6px">
         <span class="chip">${a.type}</span>
         <span style="font-size:11px;color:var(--accent-bright);font-weight:600">${a.metric}</span>
       </div>
       <div style="font-size:13.5px;font-weight:700;margin-bottom:6px">${a.title}</div>
-      <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px">${a.desc}</div>
+      <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:8px">${a.desc}</div>
+      ${a.fullPrompt ? `<details style="margin-bottom:10px;font-size:11px;color:var(--text-secondary)"><summary style="cursor:pointer;color:var(--accent-bright);font-weight:600">展开查看完整真实 Prompt</summary><pre class="mono" style="white-space:pre-wrap;margin-top:6px;padding:8px;border-radius:8px;background:var(--bg-inset);line-height:1.45">${a.fullPrompt}</pre></details>` : ''}
       <button class="btn gold" style="width:100%;justify-content:center" onclick="mountAsset('${a.id}')">挂载到当前画布复用</button>
     </div>
   `).join('');
