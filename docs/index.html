@@ -37,13 +37,31 @@
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
     .app { display: flex; width: 100%; height: 100%; }
 
-    /* 左侧导航 */
+    /* 左侧导航（支持一键收缩） */
     .sidebar {
       width: 248px; min-width: 248px; height: 100%;
       background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
       display: flex; flex-direction: column; padding: 16px 14px; z-index: 20;
+      transition: width 0.2s ease, min-width 0.2s ease, padding 0.2s ease;
     }
-    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .sidebar.collapsed {
+      width: 62px; min-width: 62px; padding: 14px 8px; align-items: center;
+    }
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .side-box,
+    .sidebar.collapsed .side-footer,
+    .sidebar.collapsed .nav-badge { display: none !important; }
+    .sidebar.collapsed .nav-btn { justify-content: center; padding: 10px 0; }
+    .brand { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 18px; }
+    .brand-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .collapse-btn {
+      width: 26px; height: 26px; min-width: 26px; border-radius: 8px;
+      border: 1px solid var(--border-subtle); background: var(--bg-inset);
+      color: var(--text-secondary); cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 13px;
+    }
+    .collapse-btn:hover { border-color: var(--accent-border); color: var(--accent-bright); }
     .brand-badge {
       width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #c99d49, #966e26);
@@ -239,20 +257,23 @@
 <input id="fileInput" type="file" accept="image/*" multiple style="display:none" />
 
 <div class="app">
-  <!-- 左侧导航 -->
-  <aside class="sidebar">
+  <!-- 左侧导航（可收缩） -->
+  <aside id="sidebar" class="sidebar">
     <div class="brand">
-      <div class="brand-badge">A</div>
-      <div>
-        <div class="brand-title">ARCHE 灵栖</div>
-        <div class="brand-sub">跨境电商视频创作与评审中枢</div>
+      <div class="brand-left">
+        <div class="brand-badge">A</div>
+        <div class="brand-text">
+          <div class="brand-title">ARCHE 灵栖</div>
+          <div class="brand-sub">跨境电商视频创作与评审中枢</div>
+        </div>
       </div>
+      <button id="collapseBtn" class="collapse-btn" title="收缩/展开侧边栏" onclick="toggleSidebar()">‹</button>
     </div>
 
-    <button class="nav-btn active" data-view="canvas"><span>◈ 智能画布 (批量10条)</span></button>
-    <button class="nav-btn" data-view="queue"><span>▶ 镜头评审 & 剪映导出</span><span id="queueCount" class="mono" style="font-size:11px"></span></button>
-    <button class="nav-btn" data-view="assets"><span>★ 爆款案例 & 资产库</span><span id="assetCount" class="mono" style="font-size:11px"></span></button>
-    <button class="nav-btn" data-view="skill"><span>✦ 电商规则 & 反哺迭代</span></button>
+    <button class="nav-btn active" data-view="canvas" title="智能画布"><span>◈ <span class="nav-label">智能画布 (批量10条)</span></span></button>
+    <button class="nav-btn" data-view="queue" title="镜头评审 & 剪映导出"><span>▶ <span class="nav-label">镜头评审 & 剪映导出</span></span><span id="queueCount" class="mono nav-badge" style="font-size:11px"></span></button>
+    <button class="nav-btn" data-view="assets" title="爆款案例 & 资产库"><span>★ <span class="nav-label">爆款案例 & 资产库</span></span><span id="assetCount" class="mono nav-badge" style="font-size:11px"></span></button>
+    <button class="nav-btn" data-view="skill" title="电商规则 & 反哺迭代"><span>✦ <span class="nav-label">电商规则 & 反哺迭代</span></span></button>
 
     <div class="side-box">
       <div class="side-title"><span>目标国家与视频语言</span></div>
@@ -850,6 +871,13 @@ function runAnalysis() {
   showToast(`已生成 ${variants.length} 版中文提示词，你可以自由挑选、修改后再决定是否生成`);
 }
 
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const btn = document.getElementById('collapseBtn');
+  const collapsed = sb.classList.toggle('collapsed');
+  btn.textContent = collapsed ? '›' : '‹';
+}
+
 function renderVariants() {
   const layer = document.getElementById('variantsLayer');
   const edges = [];
@@ -858,12 +886,15 @@ function renderVariants() {
 
   layer.innerHTML = variants.map((v, i) => {
     const col = Math.floor(i / 5), row = i % 5;
-    const x = 800 + col * 320, y = 24 + row * 176;
     const job = jobs.find(j => j.variantId === v.id);
+    const hasVideo = job && job.progress === 100;
+    const rowStep = hasVideo ? 320 : 184;
+    const x = 800 + col * 320, y = 24 + row * rowStep;
     const isSel = v.id === selectedVariantId;
+    const vidSrc = job?.videoUrl || (i % 2 === 0 ? DEFAULT_ASSETS[0].videoUrl : DEFAULT_ASSETS[1].videoUrl);
     edges.push(`<path d="${bezier(725, 275, x, y + 76)}" fill="none" stroke="${isSel ? '#966e26' : 'var(--accent-line)'}" stroke-width="${isSel ? 2.4 : 1.6}" />`);
     return `
-      <div class="node ${isSel ? 'selected' : ''}" style="left:${x}px;top:${y}px;width:282px" onclick="selectVariant('${v.id}')">
+      <div class="node ${isSel ? 'selected' : ''}" style="left:${x}px;top:${y}px;width:288px" onclick="selectVariant('${v.id}')">
         <div class="node-head">
           <span style="display:inline-flex;align-items:center;gap:6px">
             <input type="checkbox" ${v.selected ? 'checked' : ''} style="accent-color:#b08535" onclick="event.stopPropagation();toggleVar('${v.id}',this.checked)" />
@@ -874,8 +905,16 @@ function renderVariants() {
         <div class="node-card" style="padding:12px">
           <div class="port left"></div>
           <div style="font-size:11px;color:var(--accent-bright);font-weight:600;margin-bottom:4px">${v.hookType} · ${LANG_CONFIG[v.lang].label}</div>
-          <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${v.zhPrompt}</div>
-          ${job ? `
+          <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${v.zhPrompt}</div>
+          ${hasVideo ? `
+            <div style="margin-top:8px;border-radius:10px;overflow:hidden;background:#141820;border:1px solid var(--border-subtle)" onclick="event.stopPropagation()">
+              <video controls playsinline style="width:100%;max-height:150px;display:block;background:#141820" src="${vidSrc}"></video>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:8px" onclick="event.stopPropagation()">
+              <button class="btn outline" style="flex:1;justify-content:center;padding:4px 8px;font-size:11px" onclick="switchView('queue')">逐镜评审</button>
+              <button class="btn gold" style="flex:1;justify-content:center;padding:4px 8px;font-size:11px" onclick="exportJianyingDraft('${job.id}')">✂ 剪映草稿</button>
+            </div>
+          ` : job ? `
             <div style="margin-top:8px">
               <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--accent-bright);margin-bottom:3px"><span>${job.stage}</span><span class="mono">${job.progress}%</span></div>
               <div class="progress-track"><div class="progress-fill" style="width:${job.progress}%"></div></div>
