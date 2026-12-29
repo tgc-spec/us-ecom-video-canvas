@@ -287,7 +287,7 @@
       </div>
 
       <div class="top-right">
-        <button class="capsule btn outline" onclick="openSettings()">⚙ 视觉总监 API</button>
+        <button class="capsule btn outline" onclick="openSettings()">⚙ 接入配置 (API / CLI / MCP)</button>
       </div>
 
       <div class="bottom-left">
@@ -461,29 +461,54 @@
   </main>
 </div>
 
-<!-- Vision Director API Settings Modal -->
+<!-- Unified Connector Modal: API / CLI / MCP -->
 <div id="settingsModal" class="modal-bg" onclick="closeSettings()">
   <div class="modal" onclick="event.stopPropagation()">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <div>
-        <div style="font-size:15px;font-weight:700;color:var(--accent-bright)">视觉与设计总监 AI 引擎配置</div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">免 Key 可直接用内置引擎；也可接入 OpenAI / Gemini / OpenRouter 视觉模型</div>
+        <div style="font-size:15px;font-weight:700;color:var(--accent-bright)">执行引擎接入配置（API / CLI / MCP）</div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">支持内置引擎、HTTP API、本地 CLI 命令行与 MCP 协议无缝切换</div>
       </div>
       <button class="btn" onclick="closeSettings()">✕</button>
     </div>
-    <label class="label">引擎模式</label>
+    <label class="label">接入协议模式</label>
     <select id="cfgProvider" class="select" onchange="toggleApiFields()">
-      <option value="builtin">✦ 内置美区电商视觉总监引擎（免 Key 开箱即用）</option>
-      <option value="openai">⚡ 自定义视觉大模型 API（OpenAI / Gemini / OpenRouter 兼容）</option>
+      <option value="builtin">✦ 内置美区电商视觉总监引擎（免配置开箱即用）</option>
+      <option value="api">⚡ HTTP API 接入（OpenAI / Gemini / OpenRouter / Seedance）</option>
+      <option value="cli">⌘ CLI 命令行接入（如 @chatcut/cli / 自定义脚本）</option>
+      <option value="mcp">⬡ MCP 协议接入（如 chatcut-desktop-mcp / 自定义 MCP Server）</option>
     </select>
+
     <div id="apiFields" style="display:none">
       <label class="label">API Base URL</label>
       <input id="cfgUrl" class="input mono" value="https://api.openai.com/v1" />
       <label class="label">API Key（仅保存在本地浏览器）</label>
       <input id="cfgKey" class="input mono" type="password" placeholder="sk-..." />
-      <label class="label">视觉模型名称</label>
+      <label class="label">视觉 / 视频模型名称</label>
       <input id="cfgModel" class="input mono" value="gpt-4o-mini" />
     </div>
+
+    <div id="cliFields" style="display:none">
+      <label class="label">CLI 可执行命令</label>
+      <input id="cfgCliCmd" class="input mono" value="npx" placeholder="例如: npx 或 chatcut 或 python3" />
+      <label class="label">命令参数模板（支持 {{prompt}} 占位符）</label>
+      <input id="cfgCliArgs" class="input mono" value="--yes @chatcut/cli@latest tools call submit_video" />
+      <label class="label">工作目录 (CWD，可选)</label>
+      <input id="cfgCliCwd" class="input mono" placeholder="留空则使用默认项目目录" />
+    </div>
+
+    <div id="mcpFields" style="display:none">
+      <label class="label">MCP 传输方式</label>
+      <select id="cfgMcpTransport" class="select">
+        <option value="http">HTTP / SSE 端点</option>
+        <option value="stdio">本地 stdio 命令</option>
+      </select>
+      <label class="label">MCP Server 地址或启动命令</label>
+      <input id="cfgMcpEndpoint" class="input mono" value="http://127.0.0.1:3845/mcp" placeholder="http://... 或 npx -y chatcut-desktop-mcp" />
+      <label class="label">目标工具名称 (MCP Tool Name)</label>
+      <input id="cfgMcpTool" class="input mono" value="submit_video" placeholder="submit_video / push_asset / web_browser" />
+    </div>
+
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
       <button class="btn" onclick="closeSettings()">取消</button>
       <button class="btn gold" onclick="saveSettings()">保存并生效</button>
@@ -916,10 +941,21 @@ function exportJSON() {
   showToast(`已导出 ${variants.length} 版提示词 JSON`);
 }
 
-function openSettings() { document.getElementById('settingsModal').classList.add('open'); }
+function openSettings() { document.getElementById('settingsModal').classList.add('open'); toggleApiFields(); }
 function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
-function toggleApiFields() { document.getElementById('apiFields').style.display = document.getElementById('cfgProvider').value === 'openai' ? 'block' : 'none'; }
-function saveSettings() { closeSettings(); showToast('已保存视觉与设计总监 AI 引擎配置'); }
+function toggleApiFields() {
+  const mode = document.getElementById('cfgProvider').value;
+  document.getElementById('apiFields').style.display = mode === 'api' ? 'block' : 'none';
+  document.getElementById('cliFields').style.display = mode === 'cli' ? 'block' : 'none';
+  document.getElementById('mcpFields').style.display = mode === 'mcp' ? 'block' : 'none';
+}
+function saveSettings() {
+  const mode = document.getElementById('cfgProvider').value;
+  const labels = { builtin: '内置视觉总监引擎', api: 'HTTP API 接入', cli: 'CLI 命令行接入', mcp: 'MCP 协议接入' };
+  localStorage.setItem('arche_connector_mode', mode);
+  closeSettings();
+  showToast('已切换并保存：' + (labels[mode] || mode));
+}
 
 document.getElementById('skillGrid').innerHTML = Object.values(CATEGORIES).map(c => `
   <div class="node-card">
