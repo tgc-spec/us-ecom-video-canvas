@@ -891,9 +891,10 @@ const nodePositions = {
   product: { x: 36, y: 88, w: 320, h: 420 },
   analyzer: { x: 420, y: 106, w: 305, h: 330 }
 };
-let edges = [{ id: 'e-init-1', from: 'product', to: 'analyzer' }];
+let edges = [{ id: 'e-init-1', from: 'product', to: 'analyzer', dx: 0, dy: 0 }];
 let draggingNode = null;
 let draggingEdge = null; // { from, x, y }
+let draggingBend = null; // { id, startX, startY, origDx, origDy }
 
 function startNodeDrag(e, nodeId) {
   if (e.target.closest('button, input, select, textarea')) return;
@@ -911,6 +912,14 @@ function startEdgeDrag(e, fromId) {
   renderEdges();
 }
 
+function startEdgeBend(e, edgeId) {
+  e.stopPropagation();
+  e.preventDefault();
+  const ed = edges.find(x => x.id === edgeId);
+  if (!ed) return;
+  draggingBend = { id: edgeId, startX: e.clientX, startY: e.clientY, origDx: ed.dx || 0, origDy: ed.dy || 0 };
+}
+
 window.addEventListener('mousemove', e => {
   if (draggingNode) {
     const dx = (e.clientX - draggingNode.startX) / zoom;
@@ -918,9 +927,18 @@ window.addEventListener('mousemove', e => {
     const pos = nodePositions[draggingNode.id];
     pos.x = Math.round(draggingNode.origX + dx);
     pos.y = Math.round(draggingNode.origY + dy);
+    pos.moved = true;
     const el = document.getElementById(draggingNode.id === 'product' ? 'node-product' : draggingNode.id === 'analyzer' ? 'node-analyzer' : 'node-' + draggingNode.id);
     if (el) { el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px'; }
     renderEdges();
+  }
+  if (draggingBend) {
+    const ed = edges.find(x => x.id === draggingBend.id);
+    if (ed) {
+      ed.dx = Math.round(draggingBend.origDx + (e.clientX - draggingBend.startX) / zoom);
+      ed.dy = Math.round(draggingBend.origDy + (e.clientY - draggingBend.startY) / zoom);
+      renderEdges();
+    }
   }
   if (draggingEdge) {
     const rect = vp.getBoundingClientRect();
@@ -932,13 +950,14 @@ window.addEventListener('mousemove', e => {
 
 window.addEventListener('mouseup', e => {
   draggingNode = null;
+  draggingBend = null;
   if (draggingEdge) {
     const targetPort = e.target.closest('[data-port-in]');
     if (targetPort) {
       const toId = targetPort.getAttribute('data-port-in');
       if (toId && toId !== draggingEdge.from && !edges.some(ed => ed.from === draggingEdge.from && ed.to === toId)) {
-        edges.push({ id: 'e-' + Date.now(), from: draggingEdge.from, to: toId });
-        showToast('已建立新连线（点击任意连线可删除）');
+        edges.push({ id: 'e-' + Date.now(), from: draggingEdge.from, to: toId, dx: 0, dy: 0 });
+        showToast('已建立新连线（拖动中点可弯曲移动，双击中点可删除）');
       }
     }
     draggingEdge = null;
@@ -961,16 +980,28 @@ function getPortCoords(nodeId, side) {
 }
 
 function renderEdges() {
-  const bezier = (x1, y1, x2, y2) => `M ${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`;
   const html = edges.map(ed => {
     const p1 = getPortCoords(ed.from, 'right');
     const p2 = getPortCoords(ed.to, 'left');
-    const d = bezier(p1.x, p1.y, p2.x, p2.y);
-    return `<g class="edge-group" onclick="deleteEdge('${ed.id}')"><title>点击删除此连线</title><path class="edge-path" d="${d}" /><path class="edge-hit" d="${d}" /></g>`;
+    const mx = (p1.x + p2.x) / 2 + (ed.dx || 0);
+    const my = (p1.y + p2.y) / 2 + (ed.dy || 0);
+    const d = `M ${p1.x} ${p1.y} Q ${mx} ${my}, ${p2.x} ${p2.y}`;
+    // Visual midpoint of quadratic Bezier at t=0.5
+    const hx = 0.25 * p1.x + 0.5 * mx + 0.25 * p2.x;
+    const hy = 0.25 * p1.y + 0.5 * my + 0.25 * p2.y;
+    return `
+      <g class="edge-group">
+        <path class="edge-path" d="${d}" />
+        <path class="edge-hit" d="${d}" onmousedown="startEdgeBend(event, '${ed.id}')" ondblclick="deleteEdge('${ed.id}')" />
+        <circle cx="${hx}" cy="${hy}" r="6" fill="#ffffff" stroke="#b08535" stroke-width="2" style="cursor:move;pointer-events:all" onmousedown="startEdgeBend(event, '${ed.id}')" ondblclick="deleteEdge('${ed.id}')">
+          <title>拖动可移动连线，双击可删除连线</title>
+        </circle>
+      </g>
+    `;
   });
   if (draggingEdge) {
     const p1 = getPortCoords(draggingEdge.from, 'right');
-    html.push(`<path d="${bezier(p1.x, p1.y, draggingEdge.x, draggingEdge.y)}" fill="none" stroke="#966e26" stroke-width="2" stroke-dasharray="6 4" />`);
+    html.push(`<path d="M ${p1.x} ${p1.y} L ${draggingEdge.x} ${draggingEdge.y}" fill="none" stroke="#966e26" stroke-width="2" stroke-dasharray="6 4" />`);
   }
   document.getElementById('edgesSvg').innerHTML = html.join('');
 }
@@ -1000,9 +1031,9 @@ function addManualPromptNode() {
     wow: '自定义核心画面'
   };
   variants.push(v);
-  const col = Math.floor((idx - 1) / 5), row = (idx - 1) % 5;
-  nodePositions[id] = { x: 800 + col * 316, y: 24 + row * 172, w: 284, h: 150 };
-  edges.push({ id: 'e-' + Date.now(), from: 'analyzer', to: id });
+  const col = Math.floor((idx - 1) / 3), row = (idx - 1) % 3;
+  nodePositions[id] = { x: 800 + col * 330, y: 24 + row * 210, w: 288, h: 160, moved: false };
+  edges.push({ id: 'e-' + Date.now(), from: 'analyzer', to: id, dx: 0, dy: 0 });
   renderVariants();
   selectVariant(id, true);
   showToast('已手动添加自定义提示词节点，可直接编写内容');
@@ -1029,21 +1060,32 @@ function toggleSidebar() {
 
 function renderVariants() {
   const layer = document.getElementById('variantsLayer');
+  const anyHasVideo = variants.some(v => {
+    const j = jobs.find(x => x.variantId === v.id);
+    return j && j.progress === 100;
+  });
+  const rowStep = anyHasVideo ? 345 : 195;
+  const colStep = 330;
+
   layer.innerHTML = variants.map((v, i) => {
-    const col = Math.floor(i / 5), row = i % 5;
+    const col = Math.floor(i / 3), row = i % 3;
     const job = jobs.find(j => j.variantId === v.id);
     const hasVideo = job && job.progress === 100;
     if (!nodePositions[v.id]) {
-      nodePositions[v.id] = { x: 800 + col * 316, y: 24 + row * (hasVideo ? 310 : 168), w: 284, h: 150 };
+      nodePositions[v.id] = { x: 800 + col * colStep, y: 24 + row * rowStep, w: 288, h: 160, moved: false };
       if (!edges.some(ed => ed.to === v.id)) {
-        edges.push({ id: 'e-auto-' + v.id, from: 'analyzer', to: v.id });
+        edges.push({ id: 'e-auto-' + v.id, from: 'analyzer', to: v.id, dx: 0, dy: 0 });
       }
+    } else if (!nodePositions[v.id].moved) {
+      // 未手动拖拽过的节点，在视频出片变高时自动拉大间距，绝不堆叠
+      nodePositions[v.id].x = 800 + col * colStep;
+      nodePositions[v.id].y = 24 + row * rowStep;
     }
     const pos = nodePositions[v.id];
     const isSel = v.id === selectedVariantId;
     const vidSrc = job?.videoUrl || (i % 2 === 0 ? DEFAULT_ASSETS[0].videoUrl : DEFAULT_ASSETS[1].videoUrl);
     return `
-      <div id="node-${v.id}" class="node ${isSel ? 'selected' : ''}" style="left:${pos.x}px;top:${pos.y}px;width:284px" onclick="selectVariant('${v.id}', false)" ondblclick="selectVariant('${v.id}', true)">
+      <div id="node-${v.id}" class="node ${isSel ? 'selected' : ''}" style="left:${pos.x}px;top:${pos.y}px;width:288px" onclick="selectVariant('${v.id}', false)" ondblclick="selectVariant('${v.id}', true)">
         <div class="node-head" onmousedown="startNodeDrag(event, '${v.id}')">
           <span style="display:inline-flex;align-items:center;gap:6px">
             <input type="checkbox" ${v.selected ? 'checked' : ''} style="accent-color:#b08535" onclick="event.stopPropagation();toggleVar('${v.id}',this.checked)" />
