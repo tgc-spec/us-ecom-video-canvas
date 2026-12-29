@@ -867,8 +867,10 @@ function runAnalysis() {
   });
 
   renderVariants();
-  selectVariant(variants[0].id);
-  showToast(`已生成 ${variants.length} 版中文提示词，你可以自由挑选、修改后再决定是否生成`);
+  selectedVariantId = variants[0]?.id || null;
+  document.getElementById('inspector').style.display = 'none';
+  renderVariants();
+  showToast(`已生成 ${variants.length} 版提示词，双击卡片或点「编辑」可修改细节`);
 }
 
 function toggleSidebar() {
@@ -888,13 +890,13 @@ function renderVariants() {
     const col = Math.floor(i / 5), row = i % 5;
     const job = jobs.find(j => j.variantId === v.id);
     const hasVideo = job && job.progress === 100;
-    const rowStep = hasVideo ? 320 : 184;
-    const x = 800 + col * 320, y = 24 + row * rowStep;
+    const rowStep = hasVideo ? 310 : 162;
+    const x = 800 + col * 316, y = 24 + row * rowStep;
     const isSel = v.id === selectedVariantId;
     const vidSrc = job?.videoUrl || (i % 2 === 0 ? DEFAULT_ASSETS[0].videoUrl : DEFAULT_ASSETS[1].videoUrl);
-    edges.push(`<path d="${bezier(725, 275, x, y + 76)}" fill="none" stroke="${isSel ? '#966e26' : 'var(--accent-line)'}" stroke-width="${isSel ? 2.4 : 1.6}" />`);
+    edges.push(`<path d="${bezier(725, 275, x, y + 68)}" fill="none" stroke="${isSel ? '#966e26' : 'var(--accent-line)'}" stroke-width="${isSel ? 2.4 : 1.6}" />`);
     return `
-      <div class="node ${isSel ? 'selected' : ''}" style="left:${x}px;top:${y}px;width:288px" onclick="selectVariant('${v.id}')">
+      <div class="node ${isSel ? 'selected' : ''}" style="left:${x}px;top:${y}px;width:284px" onclick="selectVariant('${v.id}', false)" ondblclick="selectVariant('${v.id}', true)">
         <div class="node-head">
           <span style="display:inline-flex;align-items:center;gap:6px">
             <input type="checkbox" ${v.selected ? 'checked' : ''} style="accent-color:#b08535" onclick="event.stopPropagation();toggleVar('${v.id}',this.checked)" />
@@ -904,11 +906,10 @@ function renderVariants() {
         </div>
         <div class="node-card" style="padding:12px">
           <div class="port left"></div>
-          <div style="font-size:11px;color:var(--accent-bright);font-weight:600;margin-bottom:4px">${v.hookType} · ${LANG_CONFIG[v.lang].label}</div>
           <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${v.zhPrompt}</div>
           ${hasVideo ? `
             <div style="margin-top:8px;border-radius:10px;overflow:hidden;background:#141820;border:1px solid var(--border-subtle)" onclick="event.stopPropagation()">
-              <video controls playsinline style="width:100%;max-height:150px;display:block;background:#141820" src="${vidSrc}"></video>
+              <video controls playsinline style="width:100%;max-height:146px;display:block;background:#141820" src="${vidSrc}"></video>
             </div>
             <div style="display:flex;gap:6px;margin-top:8px" onclick="event.stopPropagation()">
               <button class="btn outline" style="flex:1;justify-content:center;padding:4px 8px;font-size:11px" onclick="switchView('queue')">逐镜评审</button>
@@ -919,7 +920,12 @@ function renderVariants() {
               <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--accent-bright);margin-bottom:3px"><span>${job.stage}</span><span class="mono">${job.progress}%</span></div>
               <div class="progress-track"><div class="progress-fill" style="width:${job.progress}%"></div></div>
             </div>
-          ` : `<div style="margin-top:8px;font-size:10.5px;color:var(--text-muted);display:flex;justify-content:space-between"><span>可点击修改文字/清晰度</span><span style="color:var(--accent-bright)">编辑 →</span></div>`}
+          ` : `
+            <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text-muted)">
+              <span>${v.hookType}</span>
+              <button class="btn outline" style="padding:2px 10px;font-size:11px" onclick="event.stopPropagation();selectVariant('${v.id}', true)">编辑</button>
+            </div>
+          `}
         </div>
       </div>
     `;
@@ -934,11 +940,13 @@ function renderVariants() {
 
 function toggleVar(id, checked) { const v = variants.find(x => x.id === id); if (v) v.selected = checked; renderVariants(); }
 
-function selectVariant(id) {
+function selectVariant(id, openPanel = false) {
   selectedVariantId = id;
   const v = variants.find(x => x.id === id);
   if (!v) return;
-  document.getElementById('inspector').style.display = 'flex';
+  if (openPanel) {
+    document.getElementById('inspector').style.display = 'flex';
+  }
   document.getElementById('inspTitle').textContent = v.tag;
   document.getElementById('inspSub').textContent = `${LANG_CONFIG[v.lang].label} · ${v.res} · ${v.dur}秒 · ${v.aspect}`;
   document.getElementById('inspRes').value = v.res;
