@@ -120,9 +120,12 @@
     .canvas-viewport.panning { cursor: grabbing; }
     .stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
     .edges-svg {
-      position: absolute; top: 0; left: 0; width: 3200px; height: 2400px;
+      position: absolute; top: 0; left: 0; width: 3600px; height: 2600px;
       pointer-events: none; overflow: visible;
     }
+    .edge-path { fill: none; stroke: var(--accent-line); stroke-width: 2; transition: stroke 0.15s; pointer-events: none; }
+    .edge-hit { fill: none; stroke: transparent; stroke-width: 14; cursor: pointer; pointer-events: stroke; }
+    .edge-group:hover .edge-path { stroke: #dc2626; stroke-width: 2.8; stroke-dasharray: 5 3; }
 
     /* 悬浮工具条 */
     .top-bar { position: absolute; top: 14px; left: 14px; z-index: 25; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -148,12 +151,19 @@
     }
     .btn.gold:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* 节点卡片 */
+    /* 节点卡片（支持自由拖拽移动与删除） */
     .node { position: absolute; user-select: none; }
     .node-head {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 6px; padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      margin-bottom: 6px; padding: 0 4px; font-size: 12px; font-weight: 600;
+      color: var(--text-secondary); cursor: move;
     }
+    .node-del {
+      width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border-strong);
+      background: #ffffff; color: var(--text-secondary); font-size: 12px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; margin-left: 6px;
+    }
+    .node-del:hover { color: #dc2626; border-color: #dc2626; }
     .node-card {
       background: var(--bg-surface); backdrop-filter: blur(10px);
       border: 1px solid var(--border-strong); border-radius: 16px; padding: 14px;
@@ -165,11 +175,13 @@
     }
     .port {
       position: absolute; top: 50%; transform: translateY(-50%);
-      width: 12px; height: 12px; border-radius: 50%; background: #ffffff;
-      border: 2px solid var(--accent);
+      width: 14px; height: 14px; border-radius: 50%; background: #ffffff;
+      border: 2px solid var(--accent); cursor: crosshair; z-index: 6;
+      transition: transform 0.12s ease;
     }
-    .port.left { left: -6px; }
-    .port.right { right: -6px; }
+    .port:hover { transform: translateY(-50%) scale(1.25); background: var(--accent); }
+    .port.left { left: -7px; }
+    .port.right { right: -7px; }
 
     .dropzone {
       border: 1.5px dashed var(--accent-border); border-radius: 12px;
@@ -313,10 +325,11 @@
         <div class="capsule">
           <span style="font-size:12px;font-weight:700;padding:0 6px;color:var(--accent-bright)">跨境电商工作流</span>
           <div class="divider"></div>
-          <button class="btn" onclick="document.getElementById('fileInput').click()">↑ 拖入图片自动识图</button>
-          <button class="btn outline" onclick="runAnalysis()">✦ 生成多版本提示词</button>
+          <button class="btn" onclick="document.getElementById('fileInput').click()">↑ 拖入图片</button>
+          <button class="btn outline" onclick="runAnalysis()">✦ 全自动生成</button>
+          <button class="btn outline" onclick="addManualPromptNode()">＋ 手动添加提示词</button>
           <select id="globalRes" class="select" style="width:auto;padding:4px 10px;border-radius:999px;font-size:11.5px" title="自由修改输出清晰度">
-            <option value="480p">480p 草稿测款 (省65%)</option>
+            <option value="480p">480p 草稿测款</option>
             <option value="720p">720p 标准高清</option>
             <option value="1080p" selected>1080p 精修高清</option>
             <option value="4K">4K 超清成片</option>
@@ -336,6 +349,7 @@
           <button class="btn" style="padding:4px 8px" onclick="zoomBy(0.1)">+</button>
           <div class="divider"></div>
           <button class="btn" style="padding:4px 8px" onclick="resetView()">重置视图</button>
+          <span style="font-size:11px;color:var(--text-muted);padding:0 6px">拖拽标题可移动 · 点击连线可删除 · 拖圆点可连线</span>
         </div>
       </div>
 
@@ -345,12 +359,12 @@
 
           <!-- 节点 01：拖图自动识图 + 全字段可改 -->
           <div id="node-product" class="node selected" style="left:36px;top:88px;width:320px">
-            <div class="node-head">
-              <span>01 · 拖入产品图（自动识图，均可修改）</span>
+            <div class="node-head" onmousedown="startNodeDrag(event, 'product')">
+              <span>⋮⋮ 01 · 产品素材（可拖拽移动）</span>
               <span id="imgCountBadge" class="chip">0 张图</span>
             </div>
             <div class="node-card">
-              <div class="port right"></div>
+              <div class="port right" title="拖拽圆点连接到其他节点" onmousedown="startEdgeDrag(event, 'product')"></div>
               <div class="dropzone" onclick="document.getElementById('fileInput').click()">
                 <div style="font-size:12px;font-weight:600;color:var(--accent-bright)">拖入 1-4 张产品图，自动识别产品名与卖点</div>
                 <div style="font-size:11px;color:var(--text-muted);margin-top:2px">识别结果完全可编辑，最终由你决定是否生成</div>
@@ -386,13 +400,13 @@
 
           <!-- 节点 02：视觉与设计总监 AI 自动分析 -->
           <div id="node-analyzer" class="node" style="left:420px;top:106px;width:305px">
-            <div class="node-head">
-              <span>02 · 视觉与设计总监 AI 分析</span>
+            <div class="node-head" onmousedown="startNodeDrag(event, 'analyzer')">
+              <span>⋮⋮ 02 · 视觉与设计总监 AI（可拖拽）</span>
               <span class="chip">可修改</span>
             </div>
             <div class="node-card">
-              <div class="port left"></div>
-              <div class="port right"></div>
+              <div class="port left" data-port-in="analyzer" title="松开鼠标连接到此节点"></div>
+              <div class="port right" title="拖拽圆点连接到提示词节点" onmousedown="startEdgeDrag(event, 'analyzer')"></div>
               <label class="label" style="margin-top:0">商品类目（自动识别，可手动调整）</label>
               <select id="inputCategory" class="select">
                 <option value="auto">✦ 自动识别类目</option>
@@ -873,6 +887,139 @@ function runAnalysis() {
   showToast(`已生成 ${variants.length} 版提示词，双击卡片或点「编辑」可修改细节`);
 }
 
+const nodePositions = {
+  product: { x: 36, y: 88, w: 320, h: 420 },
+  analyzer: { x: 420, y: 106, w: 305, h: 330 }
+};
+let edges = [{ id: 'e-init-1', from: 'product', to: 'analyzer' }];
+let draggingNode = null;
+let draggingEdge = null; // { from, x, y }
+
+function startNodeDrag(e, nodeId) {
+  if (e.target.closest('button, input, select, textarea')) return;
+  e.stopPropagation();
+  const pos = nodePositions[nodeId];
+  if (!pos) return;
+  draggingNode = { id: nodeId, startX: e.clientX, startY: e.clientY, origX: pos.x, origY: pos.y };
+}
+
+function startEdgeDrag(e, fromId) {
+  e.stopPropagation();
+  e.preventDefault();
+  const pt = getPortCoords(fromId, 'right');
+  draggingEdge = { from: fromId, x: pt.x, y: pt.y };
+  renderEdges();
+}
+
+window.addEventListener('mousemove', e => {
+  if (draggingNode) {
+    const dx = (e.clientX - draggingNode.startX) / zoom;
+    const dy = (e.clientY - draggingNode.startY) / zoom;
+    const pos = nodePositions[draggingNode.id];
+    pos.x = Math.round(draggingNode.origX + dx);
+    pos.y = Math.round(draggingNode.origY + dy);
+    const el = document.getElementById(draggingNode.id === 'product' ? 'node-product' : draggingNode.id === 'analyzer' ? 'node-analyzer' : 'node-' + draggingNode.id);
+    if (el) { el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px'; }
+    renderEdges();
+  }
+  if (draggingEdge) {
+    const rect = vp.getBoundingClientRect();
+    draggingEdge.x = (e.clientX - rect.left - pan.x) / zoom;
+    draggingEdge.y = (e.clientY - rect.top - pan.y) / zoom;
+    renderEdges();
+  }
+});
+
+window.addEventListener('mouseup', e => {
+  draggingNode = null;
+  if (draggingEdge) {
+    const targetPort = e.target.closest('[data-port-in]');
+    if (targetPort) {
+      const toId = targetPort.getAttribute('data-port-in');
+      if (toId && toId !== draggingEdge.from && !edges.some(ed => ed.from === draggingEdge.from && ed.to === toId)) {
+        edges.push({ id: 'e-' + Date.now(), from: draggingEdge.from, to: toId });
+        showToast('已建立新连线（点击任意连线可删除）');
+      }
+    }
+    draggingEdge = null;
+    renderEdges();
+  }
+});
+
+function deleteEdge(edgeId) {
+  edges = edges.filter(e => e.id !== edgeId);
+  renderEdges();
+  showToast('已删除连线（可拖拽节点圆点重新连接）');
+}
+
+function getPortCoords(nodeId, side) {
+  const el = document.getElementById(nodeId === 'product' ? 'node-product' : nodeId === 'analyzer' ? 'node-analyzer' : 'node-' + nodeId);
+  const pos = nodePositions[nodeId] || { x: 0, y: 0, w: 284, h: 150 };
+  const w = el ? el.offsetWidth : pos.w;
+  const h = el ? el.offsetHeight : pos.h;
+  return { x: side === 'right' ? pos.x + w : pos.x, y: pos.y + h / 2 };
+}
+
+function renderEdges() {
+  const bezier = (x1, y1, x2, y2) => `M ${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`;
+  const html = edges.map(ed => {
+    const p1 = getPortCoords(ed.from, 'right');
+    const p2 = getPortCoords(ed.to, 'left');
+    const d = bezier(p1.x, p1.y, p2.x, p2.y);
+    return `<g class="edge-group" onclick="deleteEdge('${ed.id}')"><title>点击删除此连线</title><path class="edge-path" d="${d}" /><path class="edge-hit" d="${d}" /></g>`;
+  });
+  if (draggingEdge) {
+    const p1 = getPortCoords(draggingEdge.from, 'right');
+    html.push(`<path d="${bezier(p1.x, p1.y, draggingEdge.x, draggingEdge.y)}" fill="none" stroke="#966e26" stroke-width="2" stroke-dasharray="6 4" />`);
+  }
+  document.getElementById('edgesSvg').innerHTML = html.join('');
+}
+
+function addManualPromptNode() {
+  if (variants.length >= 10) return showToast('单批最多支持 10 个提示词节点');
+  const idx = variants.length + 1;
+  const id = 'manual-' + Date.now();
+  const dur = Math.min(60, Math.max(5, Number(document.getElementById('inputDuration').value) || 15));
+  const res = document.getElementById('globalRes').value || '1080p';
+  const aspect = document.getElementById('inputAspect').value || '9:16';
+  const lang = document.getElementById('globalLang').value || 'en-US';
+  const name = document.getElementById('inputName').value.trim() || '自定义商品';
+  const v = {
+    id,
+    tag: `自定义提示词 #${idx}`,
+    hookType: '手动自由编写',
+    zhPrompt: '在这里直接输入你自己想拍的画面描述、运镜、人物动作与卖点（点击「编辑」或双击卡片即可自由编写）…',
+    voText: `【${LANG_CONFIG[lang].voPrefix}】\n在此输入自定义口播台词…`,
+    shotsText: `(0-${dur}秒) 自定义自由分镜`,
+    selected: true,
+    dur,
+    res,
+    aspect,
+    lang,
+    prodName: name,
+    wow: '自定义核心画面'
+  };
+  variants.push(v);
+  const col = Math.floor((idx - 1) / 5), row = (idx - 1) % 5;
+  nodePositions[id] = { x: 800 + col * 316, y: 24 + row * 172, w: 284, h: 150 };
+  edges.push({ id: 'e-' + Date.now(), from: 'analyzer', to: id });
+  renderVariants();
+  selectVariant(id, true);
+  showToast('已手动添加自定义提示词节点，可直接编写内容');
+}
+
+function deleteVariantNode(id) {
+  variants = variants.filter(v => v.id !== id);
+  edges = edges.filter(e => e.from !== id && e.to !== id);
+  delete nodePositions[id];
+  if (selectedVariantId === id) {
+    selectedVariantId = null;
+    document.getElementById('inspector').style.display = 'none';
+  }
+  renderVariants();
+  showToast('已删除该提示词节点');
+}
+
 function toggleSidebar() {
   const sb = document.getElementById('sidebar');
   const btn = document.getElementById('collapseBtn');
@@ -882,30 +1029,34 @@ function toggleSidebar() {
 
 function renderVariants() {
   const layer = document.getElementById('variantsLayer');
-  const edges = [];
-  const bezier = (x1, y1, x2, y2) => `M ${x1} ${y1} C ${(x1+x2)/2} ${y1}, ${(x1+x2)/2} ${y2}, ${x2} ${y2}`;
-  edges.push(`<path d="${bezier(356, 285, 420, 275)}" fill="none" stroke="var(--accent-line)" stroke-width="2" />`);
-
   layer.innerHTML = variants.map((v, i) => {
     const col = Math.floor(i / 5), row = i % 5;
     const job = jobs.find(j => j.variantId === v.id);
     const hasVideo = job && job.progress === 100;
-    const rowStep = hasVideo ? 310 : 162;
-    const x = 800 + col * 316, y = 24 + row * rowStep;
+    if (!nodePositions[v.id]) {
+      nodePositions[v.id] = { x: 800 + col * 316, y: 24 + row * (hasVideo ? 310 : 168), w: 284, h: 150 };
+      if (!edges.some(ed => ed.to === v.id)) {
+        edges.push({ id: 'e-auto-' + v.id, from: 'analyzer', to: v.id });
+      }
+    }
+    const pos = nodePositions[v.id];
     const isSel = v.id === selectedVariantId;
     const vidSrc = job?.videoUrl || (i % 2 === 0 ? DEFAULT_ASSETS[0].videoUrl : DEFAULT_ASSETS[1].videoUrl);
-    edges.push(`<path d="${bezier(725, 275, x, y + 68)}" fill="none" stroke="${isSel ? '#966e26' : 'var(--accent-line)'}" stroke-width="${isSel ? 2.4 : 1.6}" />`);
     return `
-      <div class="node ${isSel ? 'selected' : ''}" style="left:${x}px;top:${y}px;width:284px" onclick="selectVariant('${v.id}', false)" ondblclick="selectVariant('${v.id}', true)">
-        <div class="node-head">
+      <div id="node-${v.id}" class="node ${isSel ? 'selected' : ''}" style="left:${pos.x}px;top:${pos.y}px;width:284px" onclick="selectVariant('${v.id}', false)" ondblclick="selectVariant('${v.id}', true)">
+        <div class="node-head" onmousedown="startNodeDrag(event, '${v.id}')">
           <span style="display:inline-flex;align-items:center;gap:6px">
             <input type="checkbox" ${v.selected ? 'checked' : ''} style="accent-color:#b08535" onclick="event.stopPropagation();toggleVar('${v.id}',this.checked)" />
-            ${v.tag}
+            ⋮⋮ ${v.tag}
           </span>
-          <span class="chip">${v.res} · ${v.dur}秒</span>
+          <span style="display:inline-flex;align-items:center">
+            <span class="chip">${v.res} · ${v.dur}秒</span>
+            <button class="node-del" title="删除此节点" onclick="event.stopPropagation();deleteVariantNode('${v.id}')">×</button>
+          </span>
         </div>
         <div class="node-card" style="padding:12px">
-          <div class="port left"></div>
+          <div class="port left" data-port-in="${v.id}" title="连线接入点"></div>
+          <div class="port right" title="拖拽圆点连线" onmousedown="startEdgeDrag(event, '${v.id}')"></div>
           <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${v.zhPrompt}</div>
           ${hasVideo ? `
             <div style="margin-top:8px;border-radius:10px;overflow:hidden;background:#141820;border:1px solid var(--border-subtle)" onclick="event.stopPropagation()">
@@ -931,7 +1082,7 @@ function renderVariants() {
     `;
   }).join('');
 
-  document.getElementById('edgesSvg').innerHTML = edges.join('');
+  renderEdges();
   const selCount = variants.filter(v => v.selected).length;
   const btn = document.getElementById('btnBatchTop');
   btn.textContent = `▶ 确认生成视频 (${selCount}/10)`;
@@ -1264,6 +1415,7 @@ document.getElementById('skillGrid').innerHTML = Object.values(CATEGORIES).map(c
 
 updateCounts();
 updateTransform();
+renderEdges();
 </script>
 </body>
 </html>
